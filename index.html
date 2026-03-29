@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Vale ‚Äî Psicolog√≠a Infantil</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root {
+  --purple: #7C3AED;
+  --purple-light: #EDE9FE;
+  --purple-dark: #5B21B6;
+  --indigo: #4F46E5;
+  --pink: #EC4899;
+  --green: #10B981;
+  --yellow: #F59E0B;
+  --red: #EF4444;
+  --blue: #3B82F6;
+  --gray-50: #F9FAFB;
+  --gray-100: #F3F4F6;
+  --gray-200: #E5E7EB;
+  --gray-300: #D1D5DB;
+  --gray-400: #9CA3AF;
+  --gray-500: #6B7280;
+  --gray-600: #4B5563;
+  --gray-700: #374151;
+  --gray-800: #1F2937;
+  --sidebar-bg: #1E1B4B;
+  --sidebar-hover: #312E81;
+  --sidebar-active: #4F46E5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--gray-50); color: var(--gray-800); display: flex; height: 100vh; overflow: hidden; font-size: 14px; }
+
+/* SIDEBAR */
+#sidebar {
+  width: 230px; min-width: 230px; background: var(--sidebar-bg);
+  display: flex; flex-direction: column; height: 100vh; overflow-y: auto; z-index: 10;
+}
+#sidebar .logo {
+  padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+#sidebar .logo h1 { color: #fff; font-size: 18px; font-weight: 700; }
+#sidebar .logo p { color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 2px; }
+#sidebar nav { flex: 1; padding: 12px 0; }
+#sidebar nav a {
+  display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+  color: rgba(255,255,255,0.65); text-decoration: none; font-size: 13.5px;
+  cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s;
+}
+#sidebar nav a:hover { background: var(--sidebar-hover); color: #fff; }
+#sidebar nav a.active { background: var(--sidebar-active); color: #fff; border-left-color: #A5B4FC; }
+#sidebar nav a .icon { font-size: 16px; width: 20px; text-align: center; }
+#sidebar .sidebar-footer {
+  padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.4); font-size: 11px;
+}
+
+/* MAIN */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#topbar {
+  background: #fff; border-bottom: 1px solid var(--gray-200);
+  padding: 0 28px; height: 56px; display: flex; align-items: center;
+  justify-content: space-between; flex-shrink: 0;
+}
+#topbar h2 { font-size: 17px; font-weight: 600; color: var(--gray-800); }
+#topbar .topbar-actions { display: flex; gap: 10px; align-items: center; }
+#content { flex: 1; overflow-y: auto; padding: 24px 28px; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; transition: all 0.15s; text-decoration: none;
+}
+.btn-primary { background: var(--purple); color: #fff; }
+.btn-primary:hover { background: var(--purple-dark); }
+.btn-secondary { background: var(--gray-100); color: var(--gray-700); border: 1px solid var(--gray-200); }
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-danger { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #DC2626; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-ghost { background: transparent; color: var(--gray-500); }
+.btn-ghost:hover { background: var(--gray-100); color: var(--gray-700); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #059669; }
+
+/* CARDS */
+.card { background: #fff; border-radius: 12px; border: 1px solid var(--gray-200); padding: 20px; }
+.card-sm { padding: 14px 16px; }
+.card h3 { font-size: 14px; font-weight: 600; color: var(--gray-700); margin-bottom: 12px; }
+
+/* STAT CARDS */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: #fff; border-radius: 12px; border: 1px solid var(--gray-200);
+  padding: 18px 20px; display: flex; align-items: center; gap: 16px;
+}
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.stat-card .stat-label { font-size: 12px; color: var(--gray-500); }
+.stat-card .stat-value { font-size: 24px; font-weight: 700; color: var(--gray-800); line-height: 1.1; }
+.stat-card .stat-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+/* TABLES */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table th {
+  text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-500);
+  border-bottom: 1px solid var(--gray-200); white-space: nowrap;
+}
+table td { padding: 11px 14px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+table tr:last-child td { border-bottom: none; }
+table tr:hover td { background: var(--gray-50); }
+table tr { cursor: pointer; }
+
+/* BADGES */
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+}
+.badge-green { background: #D1FAE5; color: #065F46; }
+.badge-yellow { background: #FEF3C7; color: #92400E; }
+.badge-red { background: #FEE2E2; color: #991B1B; }
+.badge-blue { background: #DBEAFE; color: #1E40AF; }
+.badge-purple { background: #EDE9FE; color: #5B21B6; }
+.badge-gray { background: var(--gray-100); color: var(--gray-600); }
+
+/* AVATAR */
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #fff; flex-shrink: 0;
+}
+
+/* FORMS */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group label { font-size: 12px; font-weight: 500; color: var(--gray-600); }
+.form-group input, .form-group select, .form-group textarea {
+  padding: 9px 12px; border: 1px solid var(--gray-300); border-radius: 8px;
+  font-size: 13px; font-family: inherit; color: var(--gray-800);
+  transition: border-color 0.15s;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 80px; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 20px; backdrop-filter: blur(2px);
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: #fff; border-radius: 16px; width: 100%; max-width: 640px;
+  max-height: 90vh; overflow-y: auto; padding: 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.modal-lg { max-width: 780px; }
+.modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--gray-800); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-header h2 { margin-bottom: 0; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 2000;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast-item {
+  background: var(--gray-800); color: #fff; padding: 12px 18px;
+  border-radius: 10px; font-size: 13px; font-weight: 500;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2); animation: toastIn 0.2s ease;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast-item.success { background: var(--green); }
+.toast-item.error { background: var(--red); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* TABS */
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--gray-200); margin-bottom: 20px; }
+.tab-btn {
+  padding: 10px 18px; font-size: 13px; font-weight: 500; cursor: pointer;
+  border: none; background: transparent; color: var(--gray-500);
+  border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--purple); }
+.tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+
+/* PROGRESS BAR */
+.progress-bar { height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+
+/* CALENDAR */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+.cal-header span { text-align: center; font-size: 11px; font-weight: 600; color: var(--gray-500); padding: 4px; }
+.cal-day {
+  min-height: 70px; background: #fff; border: 1px solid var(--gray-200);
+  border-radius: 8px; padding: 6px; cursor: pointer; transition: border-color 0.15s;
+}
+.cal-day:hover { border-color: var(--purple); }
+.cal-day.today { border-color: var(--purple); background: var(--purple-light); }
+.cal-day.other-month { background: var(--gray-50); opacity: 0.5; }
+.cal-day .day-num { font-size: 12px; font-weight: 600; color: var(--gray-700); }
+.cal-day.today .day-num { color: var(--purple); }
+.cal-event {
+  margin-top: 3px; padding: 2px 5px; border-radius: 4px; font-size: 10px;
+  font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cal-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cal-nav h3 { flex: 1; text-align: center; font-size: 16px; font-weight: 600; }
+
+/* PATIENT PROFILE */
+.profile-header {
+  background: linear-gradient(135deg, var(--purple) 0%, var(--indigo) 100%);
+  border-radius: 12px; padding: 24px; color: #fff; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 20px;
+}
+.profile-avatar {
+  width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,0.2);
+  display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700;
+}
+.profile-header h2 { font-size: 22px; font-weight: 700; }
+.profile-header .profile-meta { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+.profile-header .profile-badges { display: flex; gap: 8px; margin-top: 8px; }
+.info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.info-item { background: var(--gray-50); border-radius: 8px; padding: 12px; }
+.info-item .info-label { font-size: 11px; color: var(--gray-500); font-weight: 500; margin-bottom: 3px; }
+.info-item .info-value { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+
+/* SESSION CARD */
+.session-card {
+  background: #fff; border: 1px solid var(--gray-200); border-radius: 10px;
+  padding: 14px 18px; margin-bottom: 10px; display: flex; align-items: flex-start;
+  gap: 14px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.session-card:hover { border-color: var(--purple); box-shadow: 0 2px 12px rgba(124,58,237,0.1); }
+.session-date-block {
+  width: 48px; flex-shrink: 0; text-align: center;
+  background: var(--purple-light); border-radius: 8px; padding: 6px 4px;
+}
+.session-date-block .s-day { font-size: 20px; font-weight: 700; color: var(--purple); line-height: 1; }
+.session-date-block .s-mon { font-size: 10px; font-weight: 600; color: var(--purple); text-transform: uppercase; }
+.session-info { flex: 1; }
+.session-info h4 { font-size: 13px; font-weight: 600; color: var(--gray-800); }
+.session-info p { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
+
+/* MOOD */
+.mood-bar { display: flex; gap: 6px; margin-top: 6px; }
+.mood-dot {
+  width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 16px; cursor: pointer; border: 2px solid transparent;
+  transition: all 0.15s;
+}
+.mood-dot.selected { border-color: var(--purple); transform: scale(1.15); }
+
+/* GOALS */
+.goal-item { padding: 14px; border: 1px solid var(--gray-200); border-radius: 10px; margin-bottom: 10px; }
+.goal-item h4 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.goal-progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray-500); margin-bottom: 4px; }
+
+/* DASH GRID */
+.dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+.dash-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+/* SECTION HEADER */
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.section-header h2 { font-size: 18px; font-weight: 700; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 20px; color: var(--gray-400); }
+.empty-state .es-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 15px; font-weight: 600; color: var(--gray-500); margin-bottom: 6px; }
+.empty-state p { font-size: 13px; }
+
+/* SEARCH */
+.search-box {
+  display: flex; align-items: center; gap: 8px; background: var(--gray-100);
+  border: 1px solid var(--gray-200); border-radius: 8px; padding: 8px 12px;
+}
+.search-box input { border: none; background: transparent; font-size: 13px; outline: none; width: 200px; }
+
+/* UPCOMING LIST */
+.upcoming-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+.upcoming-item:last-child { border-bottom: none; }
+.upcoming-time { font-size: 12px; font-weight: 600; color: var(--purple); white-space: nowrap; }
+
+/* CHIP TAGS */
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip {
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  background: var(--purple-light); color: var(--purple); cursor: pointer;
+  border: 1px solid transparent;
+}
+.chip.selected { background: var(--purple); color: #fff; }
+
+/* NOTE BLOCK */
+.note-block { background: #FFFBEB; border-left: 3px solid var(--yellow); border-radius: 4px; padding: 12px 14px; font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+
+/* BACK BTN */
+.back-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--gray-500); font-size: 13px; cursor: pointer; margin-bottom: 16px; }
+.back-btn:hover { color: var(--purple); }
+
+/* SCROLL */
+#content::-webkit-scrollbar { width: 6px; }
+#content::-webkit-scrollbar-track { background: transparent; }
+#content::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+  .dash-grid { grid-template-columns: 1fr; }
+  .info-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="logo">
+    <h1>CRM Vale</h1>
+    <p>Psicolog√≠a Infantil</p>
+  </div>
+  <nav id="nav">
+    <a class="active" data-view="dashboard"><span class="icon">üè†</span> Inicio</a>
+    <a data-view="patients"><span class="icon">üßí</span> Pacientes</a>
+    <a data-view="sessions"><span class="icon">üìã</span> Sesiones</a>
+    <a data-view="calendar"><span class="icon">üìÖ</span> Calendario</a>
+    <a data-view="progress"><span class="icon">üìà</span> Progreso</a>
+  </nav>
+  <div class="sidebar-footer">v1.0 ‚Äî Datos locales seguros</div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="page-title">Inicio</h2>
+    <div class="topbar-actions" id="topbar-actions"></div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- MODAL: PACIENTE -->
+<div class="modal-overlay hidden" id="modal-patient">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 id="modal-patient-title">Nuevo Paciente</h2>
+      <button class="btn btn-ghost" onclick="closeModal('modal-patient')">‚úï</button>
+    </div>
+    <div class="form-grid" id="patient-form-fields">
+      <div class="form-group">
+        <label>Nombre completo *</label>
+        <input type="text" id="pf-name" placeholder="Ej: Sof√≠a Garc√≠a">
+      </div>
+      <div class="form-group">
+        <label>Fecha de nacimiento *</label>
+        <input type="date" id="pf-birthdate">
+      </div>
+      <div class="form-group">
+        <label>Nombre del padre/madre/tutor *</label>
+        <input type="text" id="pf-parent" placeholder="Ej: Mar√≠a Garc√≠a">
+      </div>
+      <div class="form-group">
+        <label>Tel√©fono de contacto</label>
+        <input type="tel" id="pf-phone" placeholder="+56 9 1234 5678">
+      </div>
+      <div class="form-group">
+        <label>Correo electr√≥nico</label>
+        <input type="email" id="pf-email" placeholder="correo@ejemplo.com">
+      </div>
+      <div class="form-group">
+        <label>Colegio / Jard√≠n</label>
+        <input type="text" id="pf-school" placeholder="Nombre del establecimiento">
+      </div>
+      <div class="form-group">
+        <label>Curso / Nivel</label>
+        <input type="text" id="pf-grade" placeholder="Ej: 2¬∞ B√°sico">
+      </div>
+      <div class="form-group">
+        <label>Derivado por</label>
+        <input type="text" id="pf-referral" placeholder="M√©dico, colegio, familiar...">
+      </div>
+      <div class="form-group form-full">
+        <label>Motivo de consulta</label>
+        <textarea id="pf-reason" placeholder="Describe brevemente el motivo de consulta..."></textarea>
+      </div>
+      <div class="form-group form-full">
+        <label>Antecedentes relevantes</label>
+        <textarea id="pf-background" placeholder="Historial m√©dico, psicol√≥gico, familiar relevante..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="pf-status">
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+          <option value="alta">Alta terap√©utica</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fecha de ingreso</label>
+        <input type="date" id="pf-intake">
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-patient')">Cancelar</button>
+      <button class="btn btn-primary" onclick="savePatient()">üíæ Guardar Paciente</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SESI√ìN -->
+<div class="modal-overlay hidden" id="modal-session">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h2 id="modal-session-title">Nueva Sesi√≥n</h2>
+      <button class="btn btn-ghost" onclick="closeModal('modal-session')">‚úï</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Paciente *</label>
+        <select id="sf-patient"></select>
+      </div>
+      <div class="form-group">
+        <label>Fecha *</label>
+        <input type="date" id="sf-date">
+      </div>
+      <div class="form-group">
+        <label>Hora</label>
+        <input type="time" id="sf-time" value="10:00">
+      </div>
+      <div class="form-group">
+        <label>Duraci√≥n (minutos)</label>
+        <input type="number" id="sf-duration" value="50" min="15" max="180">
+      </div>
+      <div class="form-group">
+        <label>Tipo de sesi√≥n</label>
+        <select id="sf-type">
+          <option value="individual">Individual</option>
+          <option value="familiar">Familiar</option>
+          <option value="evaluacion">Evaluaci√≥n</option>
+          <option value="seguimiento">Seguimiento</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="sf-status">
+          <option value="programada">Programada</option>
+          <option value="realizada">Realizada</option>
+          <option value="cancelada">Cancelada</option>
+          <option value="reprogramada">Reprogramada</option>
+        </select>
+      </div>
+      <div class="form-group form-full">
+        <label>T√©cnicas utilizadas</label>
+        <div class="chip-wrap" id="sf-techniques-wrap">
+          <span class="chip" data-val="Terapia de juego">Terapia de juego</span>
+          <span class="chip" data-val="TCC">TCC</span>
+          <span class="chip" data-val="Mindfulness">Mindfulness</span>
+          <span class="chip" data-val="Arte terapia">Arte terapia</span>
+          <span class="chip" data-val="Narrativa">Narrativa</span>
+          <span class="chip" data-val="Entrevista">Entrevista</span>
+          <span class="chip" data-val="Psicoeducaci√≥n">Psicoeducaci√≥n</span>
+          <span class="chip" data-val="Relajaci√≥n">Relajaci√≥n</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Estado emocional al inicio</label>
+        <div class="mood-bar" id="sf-mood-start">
+          <div class="mood-dot" data-val="1">üò¢</div>
+          <div class="mood-dot" data-val="2">üòï</div>
+          <div class="mood-dot" data-val="3">üòê</div>
+          <div class="mood-dot" data-val="4">üôÇ</div>
+          <div class="mood-dot" data-val="5">üòÑ</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Estado emocional al final</label>
+        <div class="mood-bar" id="sf-mood-end">
+          <div class="mood-dot" data-val="1">üò¢</div>
+          <div class="mood-dot" data-val="2">üòï</div>
+          <div class="mood-dot" data-val="3">üòê</div>
+          <div class="mood-dot" data-val="4">üôÇ</div>
+          <div class="mood-dot" data-val="5">üòÑ</div>
+        </div>
+      </div>
+      <div class="form-group form-full">
+        <label>Objetivos de la sesi√≥n</label>
+        <textarea id="sf-goals" placeholder="¬øQu√© se espera trabajar en esta sesi√≥n?"></textarea>
+      </div>
+      <div class="form-group form-full">
+        <label>Notas / Observaciones</label>
+        <textarea id="sf-notes" placeholder="Observaciones, comportamientos, avances o retrocesos..." style="min-height:100px"></textarea>
+      </div>
+      <div class="form-group form-full">
+        <label>Logros de la sesi√≥n</label>
+        <textarea id="sf-achievements" placeholder="¬øQu√© se logr√≥ en esta sesi√≥n?"></textarea>
+      </div>
+      <div class="form-group form-full">
+        <label>Tareas para casa</label>
+        <textarea id="sf-homework" placeholder="Actividades, ejercicios o reflexiones para el per√≠odo entre sesiones..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-session')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSession()">üíæ Guardar Sesi√≥n</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: META -->
+<div class="modal-overlay hidden" id="modal-goal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-goal-title">Nuevo Objetivo Terap√©utico</h2>
+      <button class="btn btn-ghost" onclick="closeModal('modal-goal')">‚úï</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group form-full">
+        <label>Paciente</label>
+        <select id="gf-patient"></select>
+      </div>
+      <div class="form-group form-full">
+        <label>Objetivo *</label>
+        <input type="text" id="gf-title" placeholder="Ej: Reducir episodios de ansiedad en contexto escolar">
+      </div>
+      <div class="form-group form-full">
+        <label>Descripci√≥n</label>
+        <textarea id="gf-desc" placeholder="Describe el objetivo con m√°s detalle..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Fecha inicio</label>
+        <input type="date" id="gf-start">
+      </div>
+      <div class="form-group">
+        <label>Fecha objetivo</label>
+        <input type="date" id="gf-target">
+      </div>
+      <div class="form-group">
+        <label>Progreso actual (%)</label>
+        <input type="number" id="gf-progress" value="0" min="0" max="100">
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select id="gf-status">
+          <option value="activo">Activo</option>
+          <option value="logrado">Logrado</option>
+          <option value="pausado">Pausado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions" style="margin-top:20px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-goal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveGoal()">üíæ Guardar Objetivo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== STATE =====================
+let DB = { patients: [], sessions: [], goals: [] };
+let currentView = 'dashboard';
+let editingId = null;
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+// ===================== COLORS =====================
+const PALETTE = ['#7C3AED','#3B82F6','#10B981','#F59E0B','#EC4899','#EF4444','#6366F1','#14B8A6'];
+function patientColor(id) {
+  const idx = DB.patients.findIndex(p => p.id === id);
+  return PALETTE[idx % PALETTE.length] || '#7C3AED';
+}
+function initials(name) {
+  return name.split(' ').slice(0,2).map(w => w[0]).join('').toUpperCase();
+}
+
+// ===================== LOCALSTORAGE =====================
+function loadDB() {
+  const raw = localStorage.getItem('psico_crm_v2');
+  if (raw) { DB = JSON.parse(raw); } else { seedData(); }
+}
+function saveDB() {
+  localStorage.setItem('psico_crm_v2', JSON.stringify(DB));
+}
+
+// ===================== SEED DATA =====================
+function seedData() {
+  const today = new Date();
+  const fmt = d => d.toISOString().split('T')[0];
+  const daysAgo = n => { const d = new Date(); d.setDate(d.getDate()-n); return fmt(d); };
+  const daysAhead = n => { const d = new Date(); d.setDate(d.getDate()+n); return fmt(d); };
+
+  DB.patients = [
+    { id:'p1', name:'Sof√≠a Garc√≠a', birthdate:'2018-03-15', parent:'Mar√≠a Garc√≠a', phone:'+56 9 8123 4567', email:'maria.garcia@gmail.com', school:'Colegio San Pedro', grade:'1¬∞ B√°sico', referral:'Pediatra', reason:'Dificultades de adaptaci√≥n escolar y llanto frecuente al separarse de la madre.', background:'Sin antecedentes m√©dicos relevantes. Padres separados hace 1 a√±o.', status:'activo', intake: daysAgo(120) },
+    { id:'p2', name:'Mateo Rodr√≠guez', birthdate:'2015-07-22', parent:'Carlos Rodr√≠guez', phone:'+56 9 7234 5678', email:'carlos.rod@gmail.com', school:'Colegio Buen Pastor', grade:'4¬∞ B√°sico', referral:'Colegio', reason:'Problemas conductuales en sala, dificultad para seguir instrucciones y baja tolerancia a la frustraci√≥n.', background:'Diagn√≥stico previo de TDAH. En tratamiento farmacol√≥gico con Metilfenidato.', status:'activo', intake: daysAgo(90) },
+    { id:'p3', name:'Valentina D√≠az', birthdate:'2019-11-08', parent:'Ana D√≠az', phone:'+56 9 6345 6789', email:'ana.diaz@gmail.com', school:'Jard√≠n Infantil Las Flores', grade:'K√≠nder', referral:'Familiar', reason:'Miedos nocturnos intensos y dificultades para dormir sola.', background:'Sin antecedentes. Hijo √∫nico. Contexto familiar estable.', status:'activo', intake: daysAgo(60) },
+    { id:'p4', name:'Sebasti√°n Torres', birthdate:'2013-05-10', parent:'Roberto Torres', phone:'+56 9 5456 7890', email:'rtorres@gmail.com', school:'Colegio T√©cnico', grade:'6¬∞ B√°sico', referral:'Psiquiatra', reason:'Ansiedad generalizada, preocupaciones excesivas y evitaci√≥n de actividades sociales.', background:'Diagn√≥stico de Trastorno de Ansiedad Generalizada. Antecedente de bullying escolar.', status:'activo', intake: daysAgo(150) },
+    { id:'p5', name:'Isabella Morales', birthdate:'2017-08-20', parent:'Luisa Morales', phone:'+56 9 4567 8901', email:'luisa.m@gmail.com', school:'Colegio Montessori', grade:'2¬∞ B√°sico', referral:'M√©dico familiar', reason:'Tristeza persistente, p√©rdida de inter√©s en juegos y bajo rendimiento escolar.', background:'Duelo reciente por fallecimiento del abuelo materno hace 5 meses.', status:'activo', intake: daysAgo(45) },
+  ];
+
+  DB.sessions = [
+    // Sof√≠a - p1
+    { id:'s1', patientId:'p1', date:daysAgo(90), time:'10:00', duration:50, type:'evaluacion', status:'realizada', techniques:['Entrevista','Juego libre'], moodStart:2, moodEnd:3, goals:'Evaluaci√≥n inicial y establecer v√≠nculo terap√©utico.', notes:'Sof√≠a lleg√≥ muy apegada a su madre. Cost√≥ separaci√≥n de 10 minutos. Luego jug√≥ libremente con mu√±ecas. Habl√≥ de su colegio con cierta angustia.', achievements:'Buena alianza terap√©utica inicial. Se observa ansiedad de separaci√≥n marcada.', homework:'' },
+    { id:'s2', patientId:'p1', date:daysAgo(75), time:'10:00', duration:50, type:'individual', status:'realizada', techniques:['Terapia de juego','Narrativa'], moodStart:2, moodEnd:3, goals:'Explorar el v√≠nculo con la figura materna y el contexto escolar.', notes:'Utiliz√≥ los t√≠teres para representar una escena de colegio. En la historia el personaje principal ten√≠a miedo de que "mam√° no llegara". Refleja ansiedad de separaci√≥n.', achievements:'Identificaci√≥n del n√∫cleo del conflicto emocional.', homework:'Dibujar c√≥mo se siente cuando va al colegio.' },
+    { id:'s3', patientId:'p1', date:daysAgo(60), time:'10:00', duration:50, type:'individual', status:'realizada', techniques:['TCC','Arte terapia'], moodStart:3, moodEnd:4, goals:'Trabajar estrategias de regulaci√≥n emocional ante la separaci√≥n.', notes:'Trabajamos con el "term√≥metro de emociones". Sof√≠a identific√≥ qu√© cosas la tranquilizan: hablar con mam√° antes, llevar un objeto especial. Avance notable.', achievements:'Logr√≥ nombrar 3 estrategias de regulaci√≥n. Menor llanto al ingresar.', homework:'Practicar la respiraci√≥n de la "mariposa" cada ma√±ana.' },
+    { id:'s4', patientId:'p1', date:daysAgo(14), time:'10:00', duration:50, type:'individual', status:'realizada', techniques:['TCC','Psicoeducaci√≥n'], moodStart:4, moodEnd:5, goals:'Consolidar estrategias y evaluar progreso con la madre.', notes:'Madre reporta mejora significativa: solo 2 episodios de llanto en las √∫ltimas 2 semanas. Sof√≠a est√° orgullosa de sus avances. Sesi√≥n con mam√° los √∫ltimos 15 minutos.', achievements:'Generalizaci√≥n de estrategias al contexto cotidiano. Madre con nuevas herramientas.', homework:'Seguir usando el "cofre de las herramientas emocionales".' },
+    { id:'s5', patientId:'p1', date:daysAhead(7), time:'10:00', duration:50, type:'individual', status:'programada', techniques:[], moodStart:0, moodEnd:0, goals:'Seguimiento y planificaci√≥n de alta terap√©utica.', notes:'', achievements:'', homework:'' },
+    // Mateo - p2
+    { id:'s6', patientId:'p2', date:daysAgo(80), time:'11:00', duration:50, type:'evaluacion', status:'realizada', techniques:['Entrevista','Psicoeducaci√≥n'], moodStart:3, moodEnd:3, goals:'Evaluaci√≥n inicial del funcionamiento conductual y emocional.', notes:'Mateo lleg√≥ activo y curioso. Cost√≥ que se sentara m√°s de 5 minutos. Habl√≥ mucho y r√°pido. Muestra dificultad para esperar turnos.', achievements:'Evaluaci√≥n completa. Se confirma patr√≥n TDAH predominantemente inatento/hiperactivo.', homework:'' },
+    { id:'s7', patientId:'p2', date:daysAgo(50), time:'11:00', duration:50, type:'individual', status:'realizada', techniques:['TCC','Relajaci√≥n'], moodStart:2, moodEnd:4, goals:'Trabajar autorregulaci√≥n y tolerancia a la frustraci√≥n.', notes:'Se us√≥ el juego de mesa como contexto. Mateo perdi√≥ dos veces y logr√≥ no tirar las piezas, lo cual es un avance. Practicamos la pausa de 3 segundos.', achievements:'Logr√≥ esperar turno 3 veces sin intervenci√≥n. Primera aplicaci√≥n exitosa de la pausa.', homework:'Practicar "la pausa" antes de reaccionar ante algo que le moleste.' },
+    { id:'s8', patientId:'p2', date:daysAhead(3), time:'11:00', duration:50, type:'individual', status:'programada', techniques:[], moodStart:0, moodEnd:0, goals:'Reforzar estrategias de autorregulaci√≥n.', notes:'', achievements:'', homework:'' },
+    // Valentina - p3
+    { id:'s9', patientId:'p3', date:daysAgo(55), time:'15:00', duration:45, type:'individual', status:'realizada', techniques:['Terapia de juego','Arte terapia'], moodStart:1, moodEnd:3, goals:'Explorar contenido de los miedos nocturnos.', notes:'Valentina dibuj√≥ "el monstruo de las noches". Lo describi√≥ con mucho detalle. Se observa imaginaci√≥n muy activa y dificultad para distinguir realidad/fantas√≠a.', achievements:'Externalizaci√≥n del miedo. Valentina nombr√≥ y dibuj√≥ su miedo por primera vez.', homework:'Ponerle nombre al monstruo y decirle "¬°no te tengo miedo!" antes de dormir.' },
+    { id:'s10', patientId:'p3', date:daysAhead(5), time:'15:00', duration:45, type:'individual', status:'programada', techniques:[], moodStart:0, moodEnd:0, goals:'Continuar trabajo con los miedos y estrategias de relajaci√≥n para la noche.', notes:'', achievements:'', homework:'' },
+    // Sebasti√°n - p4
+    { id:'s11', patientId:'p4', date:daysAgo(120), time:'09:00', duration:50, type:'evaluacion', status:'realizada', techniques:['Entrevista'], moodStart:2, moodEnd:2, goals:'Evaluaci√≥n inicial.', notes:'Sebasti√°n lleg√≥ tenso, poco contacto visual. Responde con monos√≠labos al inicio. Cost√≥ establecer rapport. Habla de preocupaciones constantes sobre el rendimiento escolar.', achievements:'Evaluaci√≥n inicial completada. Se establece plan de trabajo.', homework:'' },
+    { id:'s12', patientId:'p4', date:daysAgo(30), time:'09:00', duration:50, type:'individual', status:'realizada', techniques:['TCC','Mindfulness'], moodStart:2, moodEnd:4, goals:'Reestructuraci√≥n cognitiva sobre pensamientos catastr√≥ficos.', notes:'Trabajamos el registro de pensamientos. Sebasti√°n logr√≥ identificar 4 pensamientos catastrofistas y cuestionarlos. Muestra mayor insight que en sesiones anteriores.', achievements:'Domina la t√©cnica del registro de pensamientos. Aplica cuestionamiento socr√°tico b√°sico.', homework:'Completar 3 registros de pensamientos durante la semana.' },
+    { id:'s13', patientId:'p4', date:daysAhead(10), time:'09:00', duration:50, type:'seguimiento', status:'programada', techniques:[], moodStart:0, moodEnd:0, goals:'Revisar tareas y avanzar en exposici√≥n gradual.', notes:'', achievements:'', homework:'' },
+    // Isabella - p5
+    { id:'s14', patientId:'p5', date:daysAgo(40), time:'16:00', duration:50, type:'evaluacion', status:'realizada', techniques:['Entrevista','Arte terapia'], moodStart:1, moodEnd:2, goals:'Evaluaci√≥n inicial del duelo.', notes:'Isabella lleg√≥ callada y triste. Poco inter√©s en el juego. Al dibujar a su familia incluy√≥ al abuelo "porque todav√≠a est√° en mi coraz√≥n". Muestra tristeza normal del duelo.', achievements:'Evaluaci√≥n completada. Se descarta depresi√≥n mayor, compatible con duelo normal.', homework:'' },
+    { id:'s15', patientId:'p5', date:daysAhead(2), time:'16:00', duration:50, type:'individual', status:'programada', techniques:[], moodStart:0, moodEnd:0, goals:'Trabajo con duelo: recordar con amor sin el dolor paralizante.', notes:'', achievements:'', homework:'' },
+  ];
+
+  DB.goals = [
+    { id:'g1', patientId:'p1', title:'Reducir ansiedad de separaci√≥n', desc:'Lograr que Sof√≠a pueda separarse de su madre sin episodios de llanto intenso, usando estrategias de regulaci√≥n emocional.', start:daysAgo(120), target:daysAhead(30), progress:75, status:'activo' },
+    { id:'g2', patientId:'p1', title:'Mejorar adaptaci√≥n escolar', desc:'Que Sof√≠a participe activamente en clases y se relacione con sus pares sin angustia.', start:daysAgo(90), target:daysAhead(60), progress:60, status:'activo' },
+    { id:'g3', patientId:'p2', title:'Mejorar autorregulaci√≥n emocional', desc:'Reducir episodios de desregulaci√≥n (berrinches, reacciones impulsivas) en casa y colegio.', start:daysAgo(80), target:daysAhead(60), progress:30, status:'activo' },
+    { id:'g4', patientId:'p2', title:'Aumentar tolerancia a la frustraci√≥n', desc:'Que Mateo logre manejar situaciones frustrantes usando la "pausa" y el di√°logo.', start:daysAgo(50), target:daysAhead(90), progress:30, status:'activo' },
+    { id:'g5', patientId:'p3', title:'Eliminar miedos nocturnos', desc:'Que Valentina pueda dormir sola en su cuarto toda la noche sin episodios de terror.', start:daysAgo(55), target:daysAhead(45), progress:35, status:'activo' },
+    { id:'g6', patientId:'p4', title:'Reducir pensamientos catastr√≥ficos', desc:'Que Sebasti√°n logre identificar y cuestionar sus pensamientos ansiosos de forma aut√≥noma.', start:daysAgo(150), target:daysAhead(30), progress:65, status:'activo' },
+    { id:'g7', patientId:'p4', title:'Ampliar red social', desc:'Que Sebasti√°n logre establecer al menos 2 v√≠nculos de amistad en el colegio.', start:daysAgo(90), target:daysAhead(90), progress:20, status:'activo' },
+    { id:'g8', patientId:'p5', title:'Elaboraci√≥n sana del duelo', desc:'Que Isabella integre la p√©rdida del abuelo de manera sana, recuperando su inter√©s en actividades cotidianas.', start:daysAgo(40), target:daysAhead(60), progress:35, status:'activo' },
+  ];
+  saveDB();
+}
+
+// ===================== HELPERS =====================
+function getAge(birthdate) {
+  if (!birthdate) return '‚Äî';
+  const b = new Date(birthdate), t = new Date();
+  let age = t.getFullYear() - b.getFullYear();
+  if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) age--;
+  return age;
+}
+function formatDate(d) {
+  if (!d) return '‚Äî';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('es-CL', { day:'numeric', month:'short', year:'numeric' });
+}
+function formatDateShort(d) {
+  if (!d) return '‚Äî';
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('es-CL', { day:'numeric', month:'short' });
+}
+function uid() { return 's' + Date.now() + Math.random().toString(36).slice(2,6); }
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + type;
+  el.innerHTML = (type==='success'?'‚úÖ ':type==='error'?'‚ùå ':'‚ÑπÔ∏è ') + msg;
+  t.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); editingId = null; }
+function statusBadge(s) {
+  const map = { activo:'badge-green', inactivo:'badge-gray', alta:'badge-blue', programada:'badge-blue', realizada:'badge-green', cancelada:'badge-red', reprogramada:'badge-yellow' };
+  return `<span class="badge ${map[s]||'badge-gray'}">${s}</span>`;
+}
+function sessionTypeBadge(t) {
+  const map = { individual:'badge-purple', familiar:'badge-blue', evaluacion:'badge-yellow', seguimiento:'badge-green' };
+  return `<span class="badge ${map[t]||'badge-gray'}">${t}</span>`;
+}
+function moodEmoji(v) { return ['','üò¢','üòï','üòê','üôÇ','üòÑ'][v]||'‚Äî'; }
+function patientName(id) { const p = DB.patients.find(x=>x.id===id); return p?p.name:'Paciente eliminado'; }
+function upcomingSessions(days=30) {
+  const today = new Date().toISOString().split('T')[0];
+  const limit = new Date(); limit.setDate(limit.getDate()+days);
+  const limitStr = limit.toISOString().split('T')[0];
+  return DB.sessions.filter(s => s.status==='programada' && s.date >= today && s.date <= limitStr)
+    .sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+}
+function patientSessions(pid) { return DB.sessions.filter(s=>s.patientId===pid).sort((a,b)=>b.date.localeCompare(a.date)); }
+function patientGoals(pid) { return DB.goals.filter(g=>g.patientId===pid); }
+
+// ===================== ROUTER =====================
+function navigate(view, params={}) {
+  currentView = view;
+  document.querySelectorAll('#nav a').forEach(a => {
+    a.classList.toggle('active', a.dataset.view === (view.startsWith('patient-')||view==='new-patient'?'patients':view.startsWith('session-')?'sessions':view));
+  });
+  renderView(view, params);
+}
+
+function renderView(view, params={}) {
+  const titles = { dashboard:'Inicio', patients:'Pacientes', sessions:'Sesiones', calendar:'Calendario', progress:'Progreso' };
+  const ta = document.getElementById('topbar-actions');
+  ta.innerHTML = '';
+  if (view === 'dashboard') {
+    document.getElementById('page-title').textContent = 'Inicio';
+    renderDashboard();
+  } else if (view === 'patients') {
+    document.getElementById('page-title').textContent = 'Pacientes';
+    ta.innerHTML = `<button class="btn btn-primary" onclick="openNewPatient()">+ Nuevo Paciente</button>`;
+    renderPatients();
+  } else if (view === 'patient-detail') {
+    renderPatientDetail(params.id);
+  } else if (view === 'sessions') {
+    document.getElementById('page-title').textContent = 'Sesiones';
+    ta.innerHTML = `<button class="btn btn-primary" onclick="openNewSession()">+ Nueva Sesi√≥n</button>`;
+    renderSessions();
+  } else if (view === 'session-detail') {
+    renderSessionDetail(params.id);
+  } else if (view === 'calendar') {
+    document.getElementById('page-title').textContent = 'Calendario';
+    ta.innerHTML = `<button class="btn btn-primary" onclick="openNewSession()">+ Agendar Sesi√≥n</button>`;
+    renderCalendar();
+  } else if (view === 'progress') {
+    document.getElementById('page-title').textContent = 'Progreso';
+    ta.innerHTML = `<button class="btn btn-primary" onclick="openNewGoal()">+ Nuevo Objetivo</button>`;
+    renderProgress();
+  }
+}
+
+// ===================== DASHBOARD =====================
+function renderDashboard() {
+  const today = new Date().toISOString().split('T')[0];
+  const thisMonth = today.slice(0,7);
+  const activeP = DB.patients.filter(p=>p.status==='activo').length;
+  const totalSessions = DB.sessions.filter(s=>s.status==='realizada').length;
+  const monthSessions = DB.sessions.filter(s=>s.status==='realizada'&&s.date.startsWith(thisMonth)).length;
+  const upcoming = upcomingSessions(14);
+  const recentSessions = DB.sessions.filter(s=>s.status==='realizada').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  const todaySessions = DB.sessions.filter(s=>s.date===today&&s.status==='programada');
+
+  document.getElementById('content').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#EDE9FE">üßí</div>
+        <div><div class="stat-label">Pacientes activos</div><div class="stat-value">${activeP}</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#D1FAE5">‚úÖ</div>
+        <div><div class="stat-label">Sesiones este mes</div><div class="stat-value">${monthSessions}</div><div class="stat-sub">${totalSessions} en total</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#DBEAFE">üìÖ</div>
+        <div><div class="stat-label">Pr√≥ximas (14 d√≠as)</div><div class="stat-value">${upcoming.length}</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:#FEF3C7">üéØ</div>
+        <div><div class="stat-label">Objetivos activos</div><div class="stat-value">${DB.goals.filter(g=>g.status==='activo').length}</div></div>
+      </div>
+    </div>
+
+    ${todaySessions.length ? `
+    <div class="card" style="margin-bottom:20px;border-left:4px solid var(--purple)">
+      <h3>üìå Hoy ‚Äî ${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</h3>
+      ${todaySessions.map(s=>`
+        <div class="upcoming-item" onclick="navigate('session-detail',{id:'${s.id}'})">
+          <div class="upcoming-time">${s.time}</div>
+          <div class="avatar" style="background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
+          <div><strong style="font-size:13px">${patientName(s.patientId)}</strong><br><span style="font-size:11px;color:var(--gray-500)">${s.type} ¬∑ ${s.duration} min</span></div>
+          <div style="margin-left:auto">${statusBadge(s.status)}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+
+    <div class="dash-grid">
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <h3>üìÖ Pr√≥ximas sesiones</h3>
+          ${upcoming.length === 0 ? '<div class="empty-state" style="padding:20px"><div class="es-icon">üì≠</div><p>No hay sesiones programadas</p></div>' :
+          upcoming.slice(0,6).map(s => {
+            const d = new Date(s.date+'T12:00:00');
+            return `<div class="upcoming-item" onclick="navigate('session-detail',{id:'${s.id}'})">
+              <div class="upcoming-time">${formatDateShort(s.date)}</div>
+              <div class="avatar" style="background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
+              <div style="flex:1">
+                <strong style="font-size:13px">${patientName(s.patientId)}</strong>
+                <div style="font-size:11px;color:var(--gray-500)">${s.time} ¬∑ ${s.type}</div>
+              </div>
+              ${sessionTypeBadge(s.type)}
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="card">
+          <h3>üïì √öltimas sesiones realizadas</h3>
+          ${recentSessions.map(s => `
+            <div class="upcoming-item" onclick="navigate('session-detail',{id:'${s.id}'})">
+              <div class="upcoming-time">${formatDateShort(s.date)}</div>
+              <div class="avatar" style="background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
+              <div style="flex:1">
+                <strong style="font-size:13px">${patientName(s.patientId)}</strong>
+                <div style="font-size:11px;color:var(--gray-500)">${s.type} ¬∑ ${moodEmoji(s.moodStart)}‚Üí${moodEmoji(s.moodEnd)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <h3>üßí Pacientes activos</h3>
+          ${DB.patients.filter(p=>p.status==='activo').map(p => {
+            const ps = patientSessions(p.id);
+            const last = ps.filter(s=>s.status==='realizada')[0];
+            const next = upcomingSessions(60).find(s=>s.patientId===p.id);
+            return `<div class="upcoming-item" onclick="navigate('patient-detail',{id:'${p.id}'})">
+              <div class="avatar" style="background:${patientColor(p.id)}">${initials(p.name)}</div>
+              <div style="flex:1">
+                <strong style="font-size:13px">${p.name}</strong>
+                <div style="font-size:11px;color:var(--gray-500)">${getAge(p.birthdate)} a√±os ¬∑ ${ps.filter(s=>s.status==='realizada').length} sesiones</div>
+              </div>
+              ${next ? `<span style="font-size:11px;color:var(--purple);font-weight:600">${formatDateShort(next.date)}</span>` : ''}
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="card">
+          <h3>üéØ Progreso de objetivos</h3>
+          ${DB.goals.filter(g=>g.status==='activo').slice(0,5).map(g => {
+            const p = DB.patients.find(x=>x.id===g.patientId);
+            return `<div style="margin-bottom:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                <span style="font-size:12px;font-weight:600;color:var(--gray-700)">${g.title}</span>
+                <span style="font-size:11px;font-weight:700;color:var(--purple)">${g.progress}%</span>
+              </div>
+              <div style="font-size:11px;color:var(--gray-400);margin-bottom:4px">${p?p.name:''}</div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:${g.progress}%;background:${g.progress>=80?'var(--green)':g.progress>=50?'var(--purple)':'var(--yellow)'}"></div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ===================== PATIENTS =====================
+function renderPatients(filter='') {
+  let pts = DB.patients.filter(p => !filter || p.name.toLowerCase().includes(filter.toLowerCase()) || p.parent.toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById('content').innerHTML = `
+    <div class="section-header">
+      <div class="search-box">
+        <span>üîç</span>
+        <input type="text" placeholder="Buscar paciente..." oninput="renderPatients(this.value)" value="${filter}">
+      </div>
+      <div style="font-size:13px;color:var(--gray-500)">${pts.length} pacientes</div>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Paciente</th><th>Edad</th><th>Tutor</th><th>Colegio</th>
+            <th>Sesiones</th><th>√öltima sesi√≥n</th><th>Pr√≥xima</th><th>Estado</th>
+          </tr></thead>
+          <tbody>
+            ${pts.length===0?`<tr><td colspan="8"><div class="empty-state"><div class="es-icon">üßí</div><h3>No hay pacientes</h3><p>Agrega tu primer paciente</p></div></td></tr>`:''}
+            ${pts.map(p => {
+              const ps = patientSessions(p.id);
+              const last = ps.filter(s=>s.status==='realizada')[0];
+              const next = upcomingSessions(120).find(s=>s.patientId===p.id);
+              return `<tr onclick="navigate('patient-detail',{id:'${p.id}'})">
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div class="avatar" style="background:${patientColor(p.id)}">${initials(p.name)}</div>
+                  <div><div style="font-weight:600">${p.name}</div><div style="font-size:11px;color:var(--gray-400)">${p.reason?p.reason.slice(0,40)+'‚Ä¶':''}</div></div>
+                </div></td>
+                <td>${getAge(p.birthdate)} a√±os</td>
+                <td>${p.parent}</td>
+                <td style="font-size:12px">${p.school||'‚Äî'}<br><span style="color:var(--gray-400)">${p.grade||''}</span></td>
+                <td style="text-align:center"><strong>${ps.filter(s=>s.status==='realizada').length}</strong></td>
+                <td style="font-size:12px">${last?formatDateShort(last.date):'‚Äî'}</td>
+                <td style="font-size:12px;color:var(--purple);font-weight:600">${next?formatDateShort(next.date)+'<br><span style="color:var(--gray-400);font-weight:normal">'+next.time+'</span>':'‚Äî'}</td>
+                <td>${statusBadge(p.status)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderPatientDetail(pid) {
+  const p = DB.patients.find(x=>x.id===pid);
+  if (!p) { navigate('patients'); return; }
+  document.getElementById('page-title').textContent = p.name;
+  const ta = document.getElementById('topbar-actions');
+  ta.innerHTML = `
+    <button class="btn btn-secondary btn-sm" onclick="openEditPatient('${pid}')">‚úèÔ∏è Editar</button>
+    <button class="btn btn-primary btn-sm" onclick="openNewSession('${pid}')">+ Nueva Sesi√≥n</button>
+  `;
+  const ps = patientSessions(pid);
+  const goals = patientGoals(pid);
+  const lastS = ps.filter(s=>s.status==='realizada')[0];
+  const nextS = upcomingSessions(120).find(s=>s.patientId===pid);
+  const totalDone = ps.filter(s=>s.status==='realizada').length;
+
+  document.getElementById('content').innerHTML = `
+    <div class="back-btn" onclick="navigate('patients')">‚Üê Volver a pacientes</div>
+    <div class="profile-header">
+      <div class="profile-avatar">${initials(p.name)}</div>
+      <div style="flex:1">
+        <h2>${p.name}</h2>
+        <div class="profile-meta">${getAge(p.birthdate)} a√±os ¬∑ Nacimiento: ${formatDate(p.birthdate)} ¬∑ Ingreso: ${formatDate(p.intake)}</div>
+        <div class="profile-badges">
+          ${statusBadge(p.status)}
+          <span class="badge badge-blue">${totalDone} sesiones realizadas</span>
+          ${nextS?`<span class="badge badge-purple">Pr√≥xima: ${formatDateShort(nextS.date)} ${nextS.time}</span>`:''}
+        </div>
+      </div>
+      <div style="text-align:right">
+        <button class="btn btn-secondary btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.15)" onclick="openEditPatient('${pid}')">‚úèÔ∏è Editar perfil</button>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">Tutor/Padre/Madre</div><div class="info-value">${p.parent||'‚Äî'}</div></div>
+      <div class="info-item"><div class="info-label">Tel√©fono</div><div class="info-value">${p.phone||'‚Äî'}</div></div>
+      <div class="info-item"><div class="info-label">Correo</div><div class="info-value" style="font-size:12px">${p.email||'‚Äî'}</div></div>
+      <div class="info-item"><div class="info-label">Colegio</div><div class="info-value">${p.school||'‚Äî'}</div></div>
+      <div class="info-item"><div class="info-label">Curso</div><div class="info-value">${p.grade||'‚Äî'}</div></div>
+      <div class="info-item"><div class="info-label">Derivado por</div><div class="info-value">${p.referral||'‚Äî'}</div></div>
+    </div>
+
+    <div class="tabs" id="patient-tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-overview','patient-tabs')">üìã Resumen</button>
+      <button class="tab-btn" onclick="switchTab('tab-sessions','patient-tabs')">üóì Sesiones (${ps.length})</button>
+      <button class="tab-btn" onclick="switchTab('tab-goals','patient-tabs')">üéØ Objetivos (${goals.length})</button>
+      <button class="tab-btn" onclick="switchTab('tab-info','patient-tabs')">üìÅ Ficha</button>
+    </div>
+
+    <div id="tab-overview">
+      ${p.reason?`<div class="card" style="margin-bottom:16px"><h3>Motivo de consulta</h3><div class="note-block">${p.reason}</div></div>`:''}
+      ${p.background?`<div class="card" style="margin-bottom:16px"><h3>Antecedentes relevantes</h3><div class="note-block">${p.background}</div></div>`:''}
+      <div class="card">
+        <h3>Objetivos terap√©uticos</h3>
+        ${goals.length===0?`<div class="empty-state" style="padding:20px"><div class="es-icon">üéØ</div><p>Sin objetivos registrados</p></div>`:''}
+        ${goals.map(g=>`
+          <div class="goal-item">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <h4>${g.title}</h4>
+              ${statusBadge(g.status)}
+            </div>
+            <p style="font-size:12px;color:var(--gray-500);margin-bottom:8px">${g.desc||''}</p>
+            <div class="goal-progress-label"><span>Progreso</span><span>${g.progress}%</span></div>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${g.progress}%;background:${g.progress>=80?'var(--green)':g.progress>=50?'var(--purple)':'var(--yellow)'}"></div>
+            </div>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <button class="btn btn-secondary btn-sm" onclick="openEditGoal('${g.id}',event)">‚úèÔ∏è</button>
+              <button class="btn btn-sm" style="background:var(--purple-light);color:var(--purple)" onclick="updateGoalProgress('${g.id}',event)">üìä Actualizar %</button>
+            </div>
+          </div>
+        `).join('')}
+        <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="openNewGoalFor('${pid}')">+ Agregar objetivo</button>
+      </div>
+    </div>
+
+    <div id="tab-sessions" style="display:none">
+      <div style="margin-bottom:14px;display:flex;justify-content:flex-end">
+        <button class="btn btn-primary btn-sm" onclick="openNewSession('${pid}')">+ Nueva sesi√≥n</button>
+      </div>
+      ${ps.length===0?`<div class="empty-state"><div class="es-icon">üì≠</div><h3>Sin sesiones</h3></div>`:''}
+      ${ps.map(s=>`
+        <div class="session-card" onclick="navigate('session-detail',{id:'${s.id}'})">
+          <div class="session-date-block">
+            <div class="s-day">${new Date(s.date+'T12:00:00').getDate()}</div>
+            <div class="s-mon">${new Date(s.date+'T12:00:00').toLocaleDateString('es-CL',{month:'short'})}</div>
+          </div>
+          <div class="session-info">
+            <h4>${s.type.charAt(0).toUpperCase()+s.type.slice(1)} ¬∑ ${s.time} ¬∑ ${s.duration} min</h4>
+            <p>${s.notes?s.notes.slice(0,80)+'‚Ä¶':'Sin notas registradas'}</p>
+            ${s.techniques&&s.techniques.length?`<div style="margin-top:4px">${s.techniques.map(t=>`<span class="badge badge-purple" style="margin-right:4px;font-size:10px">${t}</span>`).join('')}</div>`:''}
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            ${statusBadge(s.status)}
+            ${s.moodStart&&s.moodEnd?`<div style="font-size:12px;margin-top:4px">${moodEmoji(s.moodStart)}‚Üí${moodEmoji(s.moodEnd)}</div>`:''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div id="tab-goals" style="display:none">
+      <div style="margin-bottom:14px;display:flex;justify-content:flex-end">
+        <button class="btn btn-primary btn-sm" onclick="openNewGoalFor('${pid}')">+ Nuevo objetivo</button>
+      </div>
+      ${goals.length===0?`<div class="empty-state"><div class="es-icon">üéØ</div><h3>Sin objetivos</h3></div>`:''}
+      ${goals.map(g=>`
+        <div class="goal-item">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+            <h4>${g.title}</h4>
+            <div style="display:flex;gap:6px;align-items:center">${statusBadge(g.status)}
+              <button class="btn btn-ghost btn-sm" onclick="deleteGoal('${g.id}',event)" style="color:var(--red)">üóë</button>
+            </div>
+          </div>
+          ${g.desc?`<p style="font-size:12px;color:var(--gray-500);margin-bottom:8px">${g.desc}</p>`:''}
+          <div style="font-size:11px;color:var(--gray-400);margin-bottom:6px">Inicio: ${formatDate(g.start)} ¬∑ Meta: ${formatDate(g.target)}</div>
+          <div class="goal-progress-label"><span>Progreso</span><span style="font-weight:700;color:${g.progress>=80?'var(--green)':g.progress>=50?'var(--purple)':'var(--yellow)'}">${g.progress}%</span></div>
+          <div class="progress-bar" style="height:10px"><div class="progress-fill" style="width:${g.progress}%;background:${g.progress>=80?'var(--green)':g.progress>=50?'var(--purple)':'var(--yellow)'}"></div></div>
+          <div style="margin-top:10px;display:flex;gap:6px">
+            <button class="btn btn-secondary btn-sm" onclick="openEditGoal('${g.id}',event)">‚úèÔ∏è Editar</button>
+            <button class="btn btn-sm" style="background:var(--purple-light);color:var(--purple)" onclick="updateGoalProgress('${g.id}',event)">üìä Actualizar %</button>
+            ${g.status!=='logrado'?`<button class="btn btn-sm btn-green" onclick="markGoalDone('${g.id}',event)">‚úÖ Marcar logrado</button>`:''}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div id="tab-info" style="display:none">
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group"><label>Nombre completo</label><input type="text" value="${p.name}" onchange="quickSavePatient('${pid}','name',this.value)"></div>
+          <div class="form-group"><label>Fecha de nacimiento</label><input type="date" value="${p.birthdate||''}" onchange="quickSavePatient('${pid}','birthdate',this.value)"></div>
+          <div class="form-group"><label>Tutor</label><input type="text" value="${p.parent||''}" onchange="quickSavePatient('${pid}','parent',this.value)"></div>
+          <div class="form-group"><label>Tel√©fono</label><input type="tel" value="${p.phone||''}" onchange="quickSavePatient('${pid}','phone',this.value)"></div>
+          <div class="form-group"><label>Correo</label><input type="email" value="${p.email||''}" onchange="quickSavePatient('${pid}','email',this.value)"></div>
+          <div class="form-group"><label>Colegio</label><input type="text" value="${p.school||''}" onchange="quickSavePatient('${pid}','school',this.value)"></div>
+          <div class="form-group"><label>Curso</label><input type="text" value="${p.grade||''}" onchange="quickSavePatient('${pid}','grade',this.value)"></div>
+          <div class="form-group"><label>Derivado por</label><input type="text" value="${p.referral||''}" onchange="quickSavePatient('${pid}','referral',this.value)"></div>
+          <div class="form-group form-full"><label>Motivo de consulta</label><textarea onchange="quickSavePatient('${pid}','reason',this.value)">${p.reason||''}</textarea></div>
+          <div class="form-group form-full"><label>Antecedentes relevantes</label><textarea onchange="quickSavePatient('${pid}','background',this.value)">${p.background||''}</textarea></div>
+          <div class="form-group"><label>Estado</label><select onchange="quickSavePatient('${pid}','status',this.value)">
+            <option ${p.status==='activo'?'selected':''}>activo</option>
+            <option ${p.status==='inactivo'?'selected':''}>inactivo</option>
+            <option ${p.status==='alta'?'selected':''}>alta</option>
+          </select></div>
+          <div class="form-group"><label>Fecha de ingreso</label><input type="date" value="${p.intake||''}" onchange="quickSavePatient('${pid}','intake',this.value)"></div>
+        </div>
+        <div style="margin-top:12px;text-align:right"><span style="font-size:12px;color:var(--gray-400)">Los cambios se guardan autom√°ticamente</span></div>
+      </div>
+    </div>
+  `;
+}
+
+function switchTab(tabId, tabGroupId) {
+  const container = document.getElementById(tabGroupId).parentElement;
+  container.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display='none');
+  document.getElementById(tabId).style.display = '';
+  document.querySelectorAll(`#${tabGroupId} .tab-btn`).forEach((b,i) => {
+    const tabs = ['tab-overview','tab-sessions','tab-goals','tab-info'];
+    b.classList.toggle('active', tabs[i]===tabId);
+  });
+}
+
+function quickSavePatient(pid, field, val) {
+  const p = DB.patients.find(x=>x.id===pid);
+  if (p) { p[field]=val; saveDB(); toast('Guardado','success'); }
+}
+
+// ===================== SESSIONS =====================
+function renderSessions(filter='') {
+  let ss = DB.sessions.sort((a,b)=>b.date.localeCompare(a.date)||b.time.localeCompare(a.time));
+  if (filter) ss = ss.filter(s=>patientName(s.patientId).toLowerCase().includes(filter.toLowerCase())||s.type.includes(filter));
+  document.getElementById('content').innerHTML = `
+    <div class="section-header">
+      <div class="search-box">
+        <span>üîç</span>
+        <input type="text" placeholder="Buscar por paciente..." oninput="renderSessions(this.value)" value="${filter}">
+      </div>
+      <div style="font-size:13px;color:var(--gray-500)">${ss.length} sesiones</div>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Paciente</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Estado</th>
+            <th>√Ånimo inicio</th><th>√Ånimo final</th><th>T√©cnicas</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${ss.length===0?`<tr><td colspan="9"><div class="empty-state"><div class="es-icon">üì≠</div><h3>Sin sesiones</h3></div></td></tr>`:''}
+            ${ss.map(s=>`<tr onclick="navigate('session-detail',{id:'${s.id}'})">
+              <td><div style="display:flex;align-items:center;gap:8px">
+                <div class="avatar" style="width:28px;height:28px;font-size:11px;background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
+                <span style="font-weight:500">${patientName(s.patientId)}</span>
+              </div></td>
+              <td>${formatDate(s.date)}</td>
+              <td>${s.time}</td>
+              <td>${sessionTypeBadge(s.type)}</td>
+              <td>${statusBadge(s.status)}</td>
+              <td style="font-size:18px">${s.moodStart?moodEmoji(s.moodStart):'‚Äî'}</td>
+              <td style="font-size:18px">${s.moodEnd?moodEmoji(s.moodEnd):'‚Äî'}</td>
+              <td style="font-size:11px;color:var(--gray-500)">${(s.techniques||[]).slice(0,2).join(', ')}</td>
+              <td><button class="btn btn-ghost btn-sm" onclick="deleteSession('${s.id}',event)">üóë</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function renderSessionDetail(sid) {
+  const s = DB.sessions.find(x=>x.id===sid);
+  if (!s) { navigate('sessions'); return; }
+  const p = DB.patients.find(x=>x.id===s.patientId);
+  document.getElementById('page-title').textContent = `Sesi√≥n ‚Äî ${p?p.name:''}`;
+  const ta = document.getElementById('topbar-actions');
+  ta.innerHTML = `
+    <button class="btn btn-secondary btn-sm" onclick="openEditSession('${sid}')">‚úèÔ∏è Editar</button>
+    ${s.status==='programada'?`<button class="btn btn-green btn-sm" onclick="markSessionDone('${sid}')">‚úÖ Marcar realizada</button>`:''}
+  `;
+  document.getElementById('content').innerHTML = `
+    <div class="back-btn" onclick="navigate('patient-detail',{id:'${s.patientId}'})">‚Üê Volver a ${p?p.name:'paciente'}</div>
+    <div class="profile-header" style="background:linear-gradient(135deg,#1E1B4B,#4F46E5)">
+      <div style="font-size:40px">üìã</div>
+      <div>
+        <h2>Sesi√≥n ${s.type.charAt(0).toUpperCase()+s.type.slice(1)}</h2>
+        <div class="profile-meta">${formatDate(s.date)} ¬∑ ${s.time} ¬∑ ${s.duration} min</div>
+        <div class="profile-badges">${statusBadge(s.status)} ${sessionTypeBadge(s.type)}</div>
+      </div>
+      ${s.moodStart&&s.moodEnd?`<div style="margin-left:auto;text-align:center;background:rgba(255,255,255,0.1);border-radius:10px;padding:12px 20px">
+        <div style="font-size:11px;opacity:0.7;margin-bottom:4px">Estado emocional</div>
+        <div style="font-size:28px">${moodEmoji(s.moodStart)} ‚Üí ${moodEmoji(s.moodEnd)}</div>
+      </div>`:''}
+    </div>
+    <div class="dash-grid">
+      <div>
+        ${s.goals?`<div class="card" style="margin-bottom:16px"><h3>üéØ Objetivos de la sesi√≥n</h3><div class="note-block" style="background:#EFF6FF;border-color:var(--blue)">${s.goals}</div></div>`:''}
+        ${s.notes?`<div class="card" style="margin-bottom:16px"><h3>üìù Notas / Observaciones</h3><div class="note-block">${s.notes}</div></div>`:s.status==='realizada'?`<div class="card" style="margin-bottom:16px"><h3>üìù Notas / Observaciones</h3><div class="empty-state" style="padding:16px"><p>Sin notas registradas</p></div></div>`:''}
+        ${s.achievements?`<div class="card" style="margin-bottom:16px"><h3>‚úÖ Logros de la sesi√≥n</h3><div class="note-block" style="background:#ECFDF5;border-color:var(--green)">${s.achievements}</div></div>`:''}
+        ${s.homework?`<div class="card"><h3>üìö Tareas para casa</h3><div class="note-block" style="background:#FEF3C7;border-color:var(--yellow)">${s.homework}</div></div>`:''}
+      </div>
+      <div>
+        ${s.techniques&&s.techniques.length?`<div class="card" style="margin-bottom:16px">
+          <h3>üõ† T√©cnicas utilizadas</h3>
+          <div class="chip-wrap">${s.techniques.map(t=>`<span class="chip selected">${t}</span>`).join('')}</div>
+        </div>`:''}
+        ${p?`<div class="card">
+          <h3>üßí Paciente</h3>
+          <div class="upcoming-item" onclick="navigate('patient-detail',{id:'${p.id}'})" style="border:none;padding:0;cursor:pointer">
+            <div class="avatar" style="background:${patientColor(p.id)}">${initials(p.name)}</div>
+            <div>
+              <strong>${p.name}</strong><br>
+              <span style="font-size:12px;color:var(--gray-500)">${getAge(p.birthdate)} a√±os ¬∑ ${p.school||''}</span>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn btn-secondary btn-sm" onclick="navigate('patient-detail',{id:'${p.id}'})">Ver perfil completo</button>
+          </div>
+        </div>`:''}
+      </div>
+    </div>
+    ${s.status==='programada'?`
+    <div class="card" style="margin-top:16px;border:2px dashed var(--purple-light);text-align:center">
+      <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px">Esta sesi√≥n est√° programada pero a√∫n no se ha realizado.</p>
+      <button class="btn btn-primary" onclick="openEditSession('${sid}')">‚úèÔ∏è Registrar notas de la sesi√≥n</button>
+    </div>`:''}
+  `;
+}
+
+// ===================== CALENDAR =====================
+function renderCalendar() {
+  const MONTHS_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const DAYS_ES = ['Dom','Lun','Mar','Mi√©','Jue','Vie','S√°b'];
+  const firstDay = new Date(calYear, calMonth, 1);
+  const lastDay = new Date(calYear, calMonth+1, 0);
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  // Build session map
+  const sessMap = {};
+  DB.sessions.filter(s=>s.date.startsWith(`${calYear}-${String(calMonth+1).padStart(2,'0')}`)).forEach(s=>{
+    if(!sessMap[s.date]) sessMap[s.date]=[];
+    sessMap[s.date].push(s);
+  });
+
+  let cells = '';
+  let startDow = firstDay.getDay();
+  // blank cells
+  for(let i=0;i<startDow;i++) cells += `<div class="cal-day other-month"></div>`;
+  for(let d=1;d<=lastDay.getDate();d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr===todayStr;
+    const daySess = sessMap[dateStr]||[];
+    cells += `<div class="cal-day${isToday?' today':''}" onclick="openNewSession('','${dateStr}')">
+      <div class="day-num">${d}</div>
+      ${daySess.slice(0,3).map(s=>`<div class="cal-event" style="background:${patientColor(s.patientId)}22;color:${patientColor(s.patientId)}" onclick="event.stopPropagation();navigate('session-detail',{id:'${s.id}'})">${s.time} ${patientName(s.patientId).split(' ')[0]}</div>`).join('')}
+      ${daySess.length>3?`<div style="font-size:10px;color:var(--gray-400);margin-top:2px">+${daySess.length-3} m√°s</div>`:''}
+    </div>`;
+  }
+  // fill remaining
+  const totalCells = Math.ceil((startDow+lastDay.getDate())/7)*7;
+  for(let i=startDow+lastDay.getDate();i<totalCells;i++) cells += `<div class="cal-day other-month"></div>`;
+
+  document.getElementById('content').innerHTML = `
+    <div class="cal-nav">
+      <button class="btn btn-secondary btn-sm" onclick="changeMonth(-1)">‚Üê</button>
+      <h3>${MONTHS_ES[calMonth]} ${calYear}</h3>
+      <button class="btn btn-secondary btn-sm" onclick="changeMonth(1)">‚Üí</button>
+      <button class="btn btn-ghost btn-sm" onclick="calYear=new Date().getFullYear();calMonth=new Date().getMonth();renderCalendar()">Hoy</button>
+    </div>
+    <div class="card">
+      <div class="cal-header">${DAYS_ES.map(d=>`<span>${d}</span>`).join('')}</div>
+      <div class="cal-grid">${cells}</div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h3>üìÖ Sesiones de ${MONTHS_ES[calMonth]}</h3>
+      ${DB.sessions.filter(s=>s.date.startsWith(`${calYear}-${String(calMonth+1).padStart(2,'0')}`)).sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time)).map(s=>`
+        <div class="upcoming-item" onclick="navigate('session-detail',{id:'${s.id}'})">
+          <div class="upcoming-time">${formatDateShort(s.date)}</div>
+          <div class="avatar" style="background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
+          <div style="flex:1">
+            <strong style="font-size:13px">${patientName(s.patientId)}</strong>
+            <div style="font-size:11px;color:var(--gray-500)">${s.time} ¬∑ ${s.type} ¬∑ ${s.duration} min</div>
+          </div>
+          ${statusBadge(s.status)}
+        </div>
+      `).join('') || '<div class="empty-state" style="padding:20px"><p>Sin sesiones este mes</p></div>'}
+    </div>`;
+}
+function changeMonth(dir) {
+  calMonth += dir;
+  if(calMonth<0){calMonth=11;calYear--;}
+  if(calMonth>11){calMonth=0;calYear++;}
+  renderCalendar();
+}
+
+// ===================== PROGRESS =====================
+function renderProgress() {
+  document.getElementById('content').innerHTML = `
+    <div class="tabs" id="progress-tabs">
+      <button class="tab-btn active" onclick="switchProgressTab('prog-goals')">üéØ Objetivos</button>
+      <button class="tab-btn" onclick="switchProgressTab('prog-charts')">üìä Gr√°ficos</button>
+      <button class="tab-btn" onclick="switchProgressTab('prog-mood')">üòä √Ånimo</button>
+    </div>
+    <div id="prog-goals">
+      ${DB.patients.filter(p=>p.status==='activo').map(p=>{
+        const goals = patientGoals(p.id);
+        if(!goals.length) return '';
+        return `<div class="card" style="margin-bottom:16px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <div class="avatar" style="background:${patientColor(p.id)}">${initials(p.name)}</div>
+            <h3 style="margin-bottom:0">${p.name}</h3>
+            <span style="font-size:12px;color:var(--gray-400)">${getAge(p.birthdate)} a√±os</span>
+          </div>
+          ${goals.map(g=>`
+            <div style="margin-bottom:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+                <span style="font-size:13px;font-weight:600">${g.title}</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:13px;font-weight:700;color:${g.progress>=80?'var(--green)':g.progress>=50?'var(--purple)':'var(--yellow)'}">${g.progress}%</span>
+                  ${statusBadge(g.status)}
+                  <button class="btn btn-ghost btn-sm" onclick="openEditGoal('${g.id}',event)" style="font-size:12px">‚úèÔ∏è</button>
+                </div>
+              </div>
+              <div class="progress-bar" style="height:10px">
+                <div class="progress-fill" style="width:${g.progress}%;background:${g.progress>=80?'var(--green)':g.progress>=50?'var(--purple)':'var(--yellow)'}"></div>
+              </div>
+              ${g.target?`<div style="font-size:11px;color:var(--gray-400);margin-top:3px">Meta: ${formatDate(g.target)}</div>`:''}
+            </div>
+          `).join('')}
+        </div>`;
+      }).join('')}
+      <div style="text-align:center;margin-top:8px">
+        <button class="btn btn-primary" onclick="openNewGoal()">+ Nuevo objetivo terap√©utico</button>
+      </div>
+    </div>
+    <div id="prog-charts" style="display:none">
+      <div class="dash-grid-3" style="margin-bottom:20px">
+        <div class="card"><canvas id="chart-sessions-month" height="200"></canvas></div>
+        <div class="card"><canvas id="chart-patients-status" height="200"></canvas></div>
+        <div class="card"><canvas id="chart-goals-progress" height="200"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>üìä Sesiones por paciente</h3>
+        <canvas id="chart-sessions-patient" height="100"></canvas>
+      </div>
+    </div>
+    <div id="prog-mood" style="display:none">
+      <div class="card">
+        <h3>üòä Evoluci√≥n del √°nimo por paciente</h3>
+        ${DB.patients.filter(p=>p.status==='activo').map(p=>{
+          const done = patientSessions(p.id).filter(s=>s.status==='realizada'&&s.moodStart&&s.moodEnd).sort((a,b)=>a.date.localeCompare(b.date));
+          if(!done.length) return '';
+          return `<div style="margin-bottom:20px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+              <div class="avatar" style="width:24px;height:24px;font-size:10px;background:${patientColor(p.id)}">${initials(p.name)}</div>
+              <strong style="font-size:13px">${p.name}</strong>
+            </div>
+            <div style="display:flex;gap:6px;align-items:flex-end;padding-bottom:4px;overflow-x:auto">
+              ${done.map(s=>`<div style="text-align:center;min-width:48px">
+                <div style="font-size:20px">${moodEmoji(s.moodEnd)}</div>
+                <div style="height:${s.moodEnd*14}px;width:28px;background:${patientColor(p.id)}33;border:2px solid ${patientColor(p.id)};border-radius:4px;margin:0 auto 4px"></div>
+                <div style="font-size:10px;color:var(--gray-400)">${formatDateShort(s.date)}</div>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        }).join('') || '<div class="empty-state"><p>No hay datos de √°nimo registrados a√∫n</p></div>'}
+      </div>
+    </div>
+  `;
+  renderCharts();
+}
+
+function switchProgressTab(tabId) {
+  ['prog-goals','prog-charts','prog-mood'].forEach(t=>{ document.getElementById(t).style.display = t===tabId?'':'none'; });
+  document.querySelectorAll('#progress-tabs .tab-btn').forEach((b,i)=>{ b.classList.toggle('active',['prog-goals','prog-charts','prog-mood'][i]===tabId); });
+  if(tabId==='prog-charts') renderCharts();
+}
+
+function renderCharts() {
+  // Sessions by month (last 6 months)
+  const months = [];
+  const counts = [];
+  for(let i=5;i>=0;i--) {
+    const d = new Date(); d.setMonth(d.getMonth()-i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    months.push(d.toLocaleDateString('es-CL',{month:'short',year:'numeric'}));
+    counts.push(DB.sessions.filter(s=>s.date.startsWith(key)&&s.status==='realizada').length);
+  }
+  if(document.getElementById('chart-sessions-month')) {
+    const existing = Chart.getChart('chart-sessions-month'); if(existing) existing.destroy();
+    new Chart(document.getElementById('chart-sessions-month'), {
+      type:'bar', data:{ labels:months, datasets:[{ label:'Sesiones', data:counts, backgroundColor:'#7C3AED88', borderColor:'#7C3AED', borderWidth:2, borderRadius:6 }]},
+      options:{ plugins:{legend:{display:false},title:{display:true,text:'Sesiones por mes'}}, scales:{y:{beginAtZero:true,ticks:{stepSize:1}}} }
+    });
+  }
+  // Patient status pie
+  const statusCounts = { activo:0, inactivo:0, alta:0 };
+  DB.patients.forEach(p=>statusCounts[p.status]=(statusCounts[p.status]||0)+1);
+  if(document.getElementById('chart-patients-status')) {
+    const existing = Chart.getChart('chart-patients-status'); if(existing) existing.destroy();
+    new Chart(document.getElementById('chart-patients-status'), {
+      type:'doughnut', data:{ labels:['Activo','Inactivo','Alta'], datasets:[{ data:[statusCounts.activo,statusCounts.inactivo,statusCounts.alta], backgroundColor:['#10B981','#9CA3AF','#3B82F6'] }]},
+      options:{ plugins:{title:{display:true,text:'Estado pacientes'}} }
+    });
+  }
+  // Goals progress
+  const activeGoals = DB.goals.filter(g=>g.status==='activo');
+  if(document.getElementById('chart-goals-progress')) {
+    const existing = Chart.getChart('chart-goals-progress'); if(existing) existing.destroy();
+    new Chart(document.getElementById('chart-goals-progress'), {
+      type:'bar', data:{ labels:activeGoals.map(g=>g.title.slice(0,20)+'‚Ä¶'), datasets:[{ label:'%', data:activeGoals.map(g=>g.progress), backgroundColor:activeGoals.map(g=>g.progress>=80?'#10B98188':g.progress>=50?'#7C3AED88':'#F59E0B88'), borderRadius:6 }]},
+      options:{ indexAxis:'y', plugins:{legend:{display:false},title:{display:true,text:'Progreso de objetivos'}}, scales:{x:{beginAtZero:true,max:100}} }
+    });
+  }
+  // Sessions per patient bar
+  if(document.getElementById('chart-sessions-patient')) {
+    const existing = Chart.getChart('chart-sessions-patient'); if(existing) existing.destroy();
+    new Chart(document.getElementById('chart-sessions-patient'), {
+      type:'bar', data:{ labels:DB.patients.map(p=>p.name.split(' ')[0]), datasets:[{ label:'Sesiones realizadas', data:DB.patients.map(p=>patientSessions(p.id).filter(s=>s.status==='realizada').length), backgroundColor:DB.patients.map((_,i)=>PALETTE[i%PALETTE.length]+'88'), borderColor:DB.patients.map((_,i)=>PALETTE[i%PALETTE.length]), borderWidth:2, borderRadius:6 }]},
+      options:{ plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{stepSize:1}}} }
+    });
+  }
+}
+
+// ===================== PATIENT FORM =====================
+function openNewPatient() {
+  editingId = null;
+  document.getElementById('modal-patient-title').textContent = 'Nuevo Paciente';
+  ['pf-name','pf-parent','pf-phone','pf-email','pf-school','pf-grade','pf-referral','pf-reason','pf-background'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pf-status').value='activo';
+  document.getElementById('pf-intake').value=new Date().toISOString().split('T')[0];
+  openModal('modal-patient');
+}
+function openEditPatient(pid) {
+  const p = DB.patients.find(x=>x.id===pid);
+  if(!p) return;
+  editingId = pid;
+  document.getElementById('modal-patient-title').textContent = 'Editar Paciente';
+  document.getElementById('pf-name').value=p.name||'';
+  document.getElementById('pf-birthdate').value=p.birthdate||'';
+  document.getElementById('pf-parent').value=p.parent||'';
+  document.getElementById('pf-phone').value=p.phone||'';
+  document.getElementById('pf-email').value=p.email||'';
+  document.getElementById('pf-school').value=p.school||'';
+  document.getElementById('pf-grade').value=p.grade||'';
+  document.getElementById('pf-referral').value=p.referral||'';
+  document.getElementById('pf-reason').value=p.reason||'';
+  document.getElementById('pf-background').value=p.background||'';
+  document.getElementById('pf-status').value=p.status||'activo';
+  document.getElementById('pf-intake').value=p.intake||'';
+  openModal('modal-patient');
+}
+function savePatient() {
+  const name = document.getElementById('pf-name').value.trim();
+  if(!name) { toast('El nombre es obligatorio','error'); return; }
+  if(editingId) {
+    const p = DB.patients.find(x=>x.id===editingId);
+    Object.assign(p, { name, birthdate:document.getElementById('pf-birthdate').value, parent:document.getElementById('pf-parent').value, phone:document.getElementById('pf-phone').value, email:document.getElementById('pf-email').value, school:document.getElementById('pf-school').value, grade:document.getElementById('pf-grade').value, referral:document.getElementById('pf-referral').value, reason:document.getElementById('pf-reason').value, background:document.getElementById('pf-background').value, status:document.getElementById('pf-status').value, intake:document.getElementById('pf-intake').value });
+    saveDB(); closeModal('modal-patient'); toast('Paciente actualizado','success');
+    navigate('patient-detail',{id:editingId});
+  } else {
+    const p = { id:'p'+Date.now(), name, birthdate:document.getElementById('pf-birthdate').value, parent:document.getElementById('pf-parent').value, phone:document.getElementById('pf-phone').value, email:document.getElementById('pf-email').value, school:document.getElementById('pf-school').value, grade:document.getElementById('pf-grade').value, referral:document.getElementById('pf-referral').value, reason:document.getElementById('pf-reason').value, background:document.getElementById('pf-background').value, status:document.getElementById('pf-status').value, intake:document.getElementById('pf-intake').value };
+    DB.patients.push(p); saveDB(); closeModal('modal-patient'); toast('Paciente creado ‚úì','success');
+    navigate('patient-detail',{id:p.id});
+  }
+}
+
+// ===================== SESSION FORM =====================
+function openNewSession(pid='', date='') {
+  editingId = null;
+  document.getElementById('modal-session-title').textContent = 'Nueva Sesi√≥n';
+  fillPatientSelect('sf-patient', pid);
+  document.getElementById('sf-date').value = date || new Date().toISOString().split('T')[0];
+  document.getElementById('sf-time').value='10:00';
+  document.getElementById('sf-duration').value=50;
+  document.getElementById('sf-type').value='individual';
+  document.getElementById('sf-status').value='programada';
+  ['sf-goals','sf-notes','sf-achievements','sf-homework'].forEach(id=>document.getElementById(id).value='');
+  document.querySelectorAll('#sf-techniques-wrap .chip').forEach(c=>c.classList.remove('selected'));
+  document.querySelectorAll('#sf-mood-start .mood-dot, #sf-mood-end .mood-dot').forEach(d=>d.classList.remove('selected'));
+  openModal('modal-session');
+}
+function openEditSession(sid) {
+  const s = DB.sessions.find(x=>x.id===sid);
+  if(!s) return;
+  editingId = sid;
+  document.getElementById('modal-session-title').textContent = 'Editar Sesi√≥n';
+  fillPatientSelect('sf-patient', s.patientId);
+  document.getElementById('sf-date').value=s.date;
+  document.getElementById('sf-time').value=s.time;
+  document.getElementById('sf-duration').value=s.duration;
+  document.getElementById('sf-type').value=s.type;
+  document.getElementById('sf-status').value=s.status;
+  document.getElementById('sf-goals').value=s.goals||'';
+  document.getElementById('sf-notes').value=s.notes||'';
+  document.getElementById('sf-achievements').value=s.achievements||'';
+  document.getElementById('sf-homework').value=s.homework||'';
+  document.querySelectorAll('#sf-techniques-wrap .chip').forEach(c=>{ c.classList.toggle('selected',(s.techniques||[]).includes(c.dataset.val)); });
+  document.querySelectorAll('#sf-mood-start .mood-dot').forEach(d=>d.classList.toggle('selected',parseInt(d.dataset.val)===s.moodStart));
+  document.querySelectorAll('#sf-mood-end .mood-dot').forEach(d=>d.classList.toggle('selected',parseInt(d.dataset.val)===s.moodEnd));
+  openModal('modal-session');
+}
+function fillPatientSelect(selectId, selectedId) {
+  const sel = document.getElementById(selectId);
+  sel.innerHTML = DB.patients.map(p=>`<option value="${p.id}" ${p.id===selectedId?'selected':''}>${p.name}</option>`).join('');
+}
+function saveSession() {
+  const date = document.getElementById('sf-date').value;
+  const pid = document.getElementById('sf-patient').value;
+  if(!date||!pid) { toast('Fecha y paciente son obligatorios','error'); return; }
+  const techniques = [...document.querySelectorAll('#sf-techniques-wrap .chip.selected')].map(c=>c.dataset.val);
+  const moodStart = parseInt([...document.querySelectorAll('#sf-mood-start .mood-dot.selected')].map(d=>d.dataset.val)[0])||0;
+  const moodEnd = parseInt([...document.querySelectorAll('#sf-mood-end .mood-dot.selected')].map(d=>d.dataset.val)[0])||0;
+  const data = { patientId:pid, date, time:document.getElementById('sf-time').value, duration:parseInt(document.getElementById('sf-duration').value), type:document.getElementById('sf-type').value, status:document.getElementById('sf-status').value, techniques, moodStart, moodEnd, goals:document.getElementById('sf-goals')πŸÖ±’î∞ÅπΩ—ïÃÈëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùÕòµπΩ—ïÃú§πŸÖ±’î∞ÅÖç°•ïŸïµïπ—ÃÈëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùÕòµÖç°•ïŸïµïπ—Ãú§πŸÖ±’î∞Å°Ωµï›Ω…¨ÈëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùÕòµ°Ωµï›Ω…¨ú§πŸÖ±’îÅÙÏ(ÄÅ•ò°ïë•—•πù%ê§ÅÏ(ÄÄÄÅ=â©ïç–πÖÕÕ•ù∏°πÕïÕÕ•ΩπÃπô•πê°‡Ù˘‡π•êÙÙıïë•—•πù%ê§∞ÅëÖ—Ñ§Ï(ÄÄÄÅÕÖŸï†§ÏÅç±ΩÕï5ΩëÖ∞†ùµΩëÖ∞µÕïÕÕ•Ω∏ú§ÏÅ—ΩÖÕ–†ùMïÕßÕ∏ÅÖç—’Ö±•ÈÖëÑú∞ùÕ’ççïÕÃú§Ï(ÄÄÄÅπÖŸ•ùÖ—î†ùÕïÕÕ•Ω∏µëï—Ö•∞ú±Ì•êÈïë•—•πù%ëÙ§Ï(ÄÅÙÅï±ÕîÅÏ(ÄÄÄÅçΩπÕ–ÅÃÄÙÅÏÅ•êËùLú≠Ö—îππΩ‹†§∞Ä∏∏πëÖ—ÑÅÙÏ(ÄÄÄÅπÕïÕÕ•ΩπÃπ¡’Õ†°Ã§ÏÅÕÖŸï†§ÏÅç±ΩÕï5ΩëÖ∞†ùµΩëÖ∞µÕïÕÕ•Ω∏ú§ÏÅ—ΩÖÕ–†ùMïÕßÕ∏Åù’Ö…ëÖëÑÉärLú∞ùÕ’ççïÕÃú§Ï(ÄÄÄÅπÖŸ•ùÖ—î†ùÕïÕÕ•Ω∏µëï—Ö•∞ú±Ì•êÈÃπ•ëÙ§Ï(ÄÅÙ)Ù)ô’πç—•Ω∏ÅµÖ…≠MïÕÕ•ΩπΩπî°Õ•ê§ÅÏ(ÄÅçΩπÕ–ÅÃÄÙÅπÕïÕÕ•ΩπÃπô•πê°‡Ù˘‡π•êÙÙıÕ•ê§Ï(ÄÅ•ò°Ã•ÏÅÃπÕ—Ö—’ÃÙù…ïÖ±•ÈÖëÑúÏÅÕÖŸï†§ÏÅ—ΩÖÕ–†ùMïÕßÕ∏ÅµÖ…çÖëÑÅçΩµºÅ…ïÖ±•ÈÖëÑÉärLú§ÌÕ’ççïÕÃú§ÏÅπÖŸ•ùÖ—î†ùÕïÕÕ•Ω∏µëï—Ö•∞ú±Ì•êÈÕ•ëÙ§ÏÅÙ)Ù)ô’πç—•Ω∏Åëï±ï—ïMïÕÕ•Ω∏°Õ•ê∞Åî§ÅÏ(ÄÅîòôîπÕ—Ω¡A…Ω¡ÖùÖ—•Ω∏†§Ï(ÄÅ•ò†ÖçΩπô•…¥†ü
+˝±•µ•πÖ»ÅïÕ—ÑÅÕïÕßÕ∏¸ú§§Å…ï—’…∏Ï(ÄÅπÕïÕÕ•ΩπÃÄÙÅπÕïÕÕ•ΩπÃπô•±—ï»°‡Ù˘‡π•êÑÙıÕ•ê§Ï(ÄÅÕÖŸï†§ÏÅ—ΩÖÕ–†ùMïÕßÕ∏Åï±•µ•πÖëÑú§ÏÅπÖŸ•ùÖ—î†ùÕïÕÕ•ΩπÃú§Ï)Ù((ººÄÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÅ=0Å=I4ÄÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙÙ)ô’πç—•Ω∏ÅΩ¡ïπ9ï›ΩÖ∞†§ÅÏ(ÄÅïë•—•πù%êÄÙÅπ’±∞Ï(ÄÅëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùµΩëÖ∞µùΩÖ∞µ—•—±îú§π—ï·—Ωπ—ïπ–Ùù9’ïŸºÅ=â©ï—•ŸºúÏ(ÄÅô•±±AÖ—•ïπ—Mï±ïç–†ùùòµ¡Ö—•ïπ–ú∞úú§Ï(ÄÅlùùòµ—•—±îú∞ùùòµëïÕåùtπôΩ…Öç†°•êÙ˘ëΩç’µïπ–πùï—±ïµïπ—	Â%ê°•ê§πŸÖ±’îÙúú§Ï(ÄÅëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùùòµÕ—Ö…–ú§πŸÖ±’îıπï‹ÅÖ—î†§π—Ω%M=M—…•πú†§πÕ¡±•–†ùPú•l¡tÏ(ÄÅëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùùòµ—Ö…ùï–ú§πŸÖ±’îÙúúÏ(ÄÅëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùùòµ¡…Ωù…ïÕÃú§πŸÖ±’îÙ¿Ï(ÄÅëΩç’µïπ–πùï—±ïµïπ—	Â%ê†ùùòµÕ—Ö—’Ãú§πŸÖ±’îÙùÖç—•ŸºúÏ(ÄÅΩ¡ïπ5ΩëÖ∞†ùµΩëÖ∞µùΩÖ∞ú§Ï)Ù)ô’πç—•Ω∏ÅΩ¡ïπ9ï›ΩÖ±Ω»°¡•ê§ÅÏ(ÄÅΩ¡ïπ9ï›ΩÖ∞†§Ï(ÄÅô•±±AÖ—•ïπ—Mï±ïç–†ùùòµ¡Ö—•ïπ–ú∞Å¡•ê§Ï)Ù)ô’πç—•Ω∏ÅΩ¡ïπë•—ΩÖ∞°ù•ê∞Åî§ÅÏ(ÄÅîòôîπÕ—Ω¡A…Ω¡ÖùÖ—•Ω∏†§Ï(ÄÅçΩπÕ–ÅúÄÙÅπùΩÖ±Ãπô•∏d(x=>x.id===gid);
+  if(!g) return;
+  editingId=gid;
+  document.getElementById('modal-goal-title').textContent='Editar Objetivo';
+  fillPatientSelect('gf-patient',g.patientId);
+  document.getElementById('gf-title').value=g.title||'';
+  document.getElementById('gf-desc').value=g.desc||'';
+  document.getElementById('gf-start').value=g.start||'';
+  document.getElementById('gf-target').value=g.target||'';
+  document.getElementById('gf-progress').value=g.progress||0;
+  document.getElementById('gf-status').value=g.status||'activo';
+  openModal('modal-goal');
+}
+function saveGoal() {
+  const title = document.getElementById('gf-title').value.trim();
+  if(!title) { toast('El t√≠tulo es obligatorio','error'); return; }
+  const data = { patientId:document.getElementById('gf-patient').value, title, desc:document.getElementById('gf-desc').value, start:document.getElementById('gf-start').value, target:document.getElementById('gf-target').value, progress:parseInt(document.getElementById('gf-progress').value)||0, status:document.getElementById('gf-status').value };
+  if(editingId) {
+    Object.assign(DB.goals.find(x=>x.id===editingId), data);
+    saveDB(); closeModal('modal-goal'); toast('Objetivo actualizado','success');
+  } else {
+    DB.goals.push({ id:'g'+Date.now(), ...data });
+    saveDB(); closeModal('modal-goal'); toast('Objetivo creado ‚úì','success');
+  }
+  renderView(currentView);
+}
+function updateGoalProgress(gid, e) {
+  e&&e.stopPropagation();
+  const g = DB.goals.find(x=>x.id===gid);
+  if(!g) return;
+  const val = prompt(`Progreso actual para "${g.title}" (0-100):`, g.progress);
+  if(val===null) return;
+  const n = Math.min(100, Math.max(0, parseInt(val)||0));
+  g.progress=n; saveDB(); toast('Progreso actualizado','success');
+  renderView(currentView, currentView==='patient-detail'?{id:g.patientId}:{});
+}
+function markGoalDone(gid, e) {
+  e&&e.stopPropagation();
+  const g = DB.goals.find(x=>x.id===gid);
+  if(g){ g.status='logrado'; g.progress=100; saveDB(); toast('¬°Objetivo logrado! üéâ','success'); renderView(currentView,{id:g.patientId}); }
+}
+function deleteGoal(gid, e) {
+  e&&e.stopPropagation();
+  if(!confirm('¬øEliminar este objetivo?')) return;
+  DB.goals=DB.goals.filter(x=>x.id!==gid); saveDB(); toast('Objetivo eliminado');
+  renderView(currentView, {id:DB.goals.find(x=>x.id===gid)?.patientId});
+}
+
+// ===================== MOOD & CHIPS HANDLERS =====================
+document.getElementById('sf-techniques-wrap').addEventListener('click', e=>{
+  if(e.target.classList.contains('chip')) e.target.classList.toggle('selected');
+});
+['sf-mood-start','sf-mood-end'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', e=>{
+    if(e.target.classList.contains('mood-dot')){
+      document.querySelectorAll(`#${id} .mood-dot`).forEach(d=>d.classList.remove('selected'));
+      e.target.classList.add('selected');
+    }
+  });
+});
+
+// ===================== NAV =====================
+document.querySelectorAll('#nav a').forEach(a=>{
+  a.addEventListener('click', ()=>navigate(a.dataset.view));
+});
+
+// ===================== MODALS CLOSE ON OVERLAY =====================
+['modal-patient','modal-session','modal-goal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', e=>{ if(e.target===document.getElementById(id)) closeModal(id); });
+});
+
+// ===================== INIT =====================
+loadDB();
+navigate('dashboard');
+</script>
+</body>
+</html>
