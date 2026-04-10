@@ -256,13 +256,6 @@ table tr { cursor: pointer; }
 .session-info p { font-size: 12px; color: var(--gray-500); margin-top: 3px; }
 
 /* MOOD */
-.mood-bar { display: flex; gap: 6px; margin-top: 6px; }
-.mood-dot {
-  width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
-  justify-content: center; font-size: 16px; cursor: pointer; border: 2px solid transparent;
-  transition: all 0.15s;
-}
-.mood-dot.selected { border-color: var(--purple); transform: scale(1.15); }
 
 /* GOALS */
 .goal-item { padding: 14px; border: 1px solid var(--gray-200); border-radius: 10px; margin-bottom: 10px; }
@@ -478,26 +471,6 @@ table tr { cursor: pointer; }
           <span class="chip" data-val="Entrevista">Entrevista</span>
           <span class="chip" data-val="Psicoeducación">Psicoeducación</span>
           <span class="chip" data-val="Relajación">Relajación</span>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Estado emocional al inicio</label>
-        <div class="mood-bar" id="sf-mood-start">
-          <div class="mood-dot" data-val="1">😢</div>
-          <div class="mood-dot" data-val="2">😕</div>
-          <div class="mood-dot" data-val="3">😐</div>
-          <div class="mood-dot" data-val="4">🙂</div>
-          <div class="mood-dot" data-val="5">😄</div>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>Estado emocional al final</label>
-        <div class="mood-bar" id="sf-mood-end">
-          <div class="mood-dot" data-val="1">😢</div>
-          <div class="mood-dot" data-val="2">😕</div>
-          <div class="mood-dot" data-val="3">😐</div>
-          <div class="mood-dot" data-val="4">🙂</div>
-          <div class="mood-dot" data-val="5">😄</div>
         </div>
       </div>
       <div class="form-group form-full">
@@ -742,6 +715,15 @@ function renderSettings() {
         </p>
       </div>
 
+      <div class="card" style="margin-bottom:20px;border-color:#FCA5A5">
+        <h3 style="margin-bottom:12px;font-size:15px;font-weight:600;color:var(--red)">⚠️ Zona de peligro</h3>
+        <p style="color:var(--gray-500);font-size:13px;margin-bottom:16px">
+          Elimina permanentemente todos los pacientes, sesiones y objetivos del CRM. Esta acción no se puede deshacer.
+          Se recomienda descargar una copia de seguridad antes.
+        </p>
+        <button class="btn btn-danger" onclick="deleteAllData()">🗑️ Borrar todos los datos del CRM</button>
+      </div>
+
       <div class="card">
         <h3 style="margin-bottom:16px;font-size:15px;font-weight:600;color:var(--gray-800)">ℹ️ Información</h3>
         <div style="color:var(--gray-600);font-size:13px;line-height:1.7">
@@ -877,7 +859,6 @@ function sessionTypeBadge(t) {
   const map = { individual:'badge-purple', familiar:'badge-blue', evaluacion:'badge-yellow', seguimiento:'badge-green' };
   return `<span class="badge ${map[t]||'badge-gray'}">${t}</span>`;
 }
-function moodEmoji(v) { return ['','😢','😕','😐','🙂','😄'][v]||'—'; }
 function patientName(id) { const p = DB.patients.find(x=>x.id===id); return p?p.name:'Paciente eliminado'; }
 function upcomingSessions(days=30) {
   const today = new Date().toISOString().split('T')[0];
@@ -1001,7 +982,7 @@ function renderDashboard() {
               <div class="avatar" style="background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
               <div style="flex:1">
                 <strong style="font-size:13px">${patientName(s.patientId)}</strong>
-                <div style="font-size:11px;color:var(--gray-500)">${s.type} · ${moodEmoji(s.moodStart)}→${moodEmoji(s.moodEnd)}</div>
+                <div style="font-size:11px;color:var(--gray-500)">${s.type}</div>
               </div>
             </div>
           `).join('')}
@@ -1187,7 +1168,6 @@ function renderPatientDetail(pid) {
           </div>
           <div style="text-align:right;flex-shrink:0">
             ${statusBadge(s.status)}
-            ${s.moodStart&&s.moodEnd?`<div style="font-size:12px;margin-top:4px">${moodEmoji(s.moodStart)}→${moodEmoji(s.moodEnd)}</div>`:''}
           </div>
         </div>
       `).join('')}
@@ -1277,10 +1257,10 @@ function renderSessions(filter='') {
         <table>
           <thead><tr>
             <th>Paciente</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Estado</th>
-            <th>Ánimo inicio</th><th>Ánimo final</th><th>Técnicas</th><th></th>
+            <th>Técnicas</th><th></th>
           </tr></thead>
           <tbody>
-            ${ss.length===0?`<tr><td colspan="9"><div class="empty-state"><div class="es-icon">📭</div><h3>Sin sesiones</h3></div></td></tr>`:''}
+            ${ss.length===0?`<tr><td colspan="7"><div class="empty-state"><div class="es-icon">📭</div><h3>Sin sesiones</h3></div></td></tr>`:''}
             ${ss.map(s=>`<tr onclick="navigate('session-detail',{id:'${s.id}'})">
               <td><div style="display:flex;align-items:center;gap:8px">
                 <div class="avatar" style="width:28px;height:28px;font-size:11px;background:${patientColor(s.patientId)}">${initials(patientName(s.patientId))}</div>
@@ -1290,8 +1270,6 @@ function renderSessions(filter='') {
               <td>${s.time}</td>
               <td>${sessionTypeBadge(s.type)}</td>
               <td>${statusBadge(s.status)}</td>
-              <td style="font-size:18px">${s.moodStart?moodEmoji(s.moodStart):'—'}</td>
-              <td style="font-size:18px">${s.moodEnd?moodEmoji(s.moodEnd):'—'}</td>
               <td style="font-size:11px;color:var(--gray-500)">${(s.techniques||[]).slice(0,2).join(', ')}</td>
               <td><button class="btn btn-ghost btn-sm" onclick="deleteSession('${s.id}',event)">🗑</button></td>
             </tr>`).join('')}
@@ -1320,10 +1298,6 @@ function renderSessionDetail(sid) {
         <div class="profile-meta">${formatDate(s.date)} · ${s.time} · ${s.duration} min</div>
         <div class="profile-badges">${statusBadge(s.status)} ${sessionTypeBadge(s.type)}</div>
       </div>
-      ${s.moodStart&&s.moodEnd?`<div style="margin-left:auto;text-align:center;background:rgba(255,255,255,0.1);border-radius:10px;padding:12px 20px">
-        <div style="font-size:11px;opacity:0.7;margin-bottom:4px">Estado emocional</div>
-        <div style="font-size:28px">${moodEmoji(s.moodStart)} → ${moodEmoji(s.moodEnd)}</div>
-      </div>`:''}
     </div>
     <div class="dash-grid">
       <div>
@@ -1432,7 +1406,6 @@ function renderProgress() {
     <div class="tabs" id="progress-tabs">
       <button class="tab-btn active" onclick="switchProgressTab('prog-goals')">🎯 Objetivos</button>
       <button class="tab-btn" onclick="switchProgressTab('prog-charts')">📊 Gráficos</button>
-      <button class="tab-btn" onclick="switchProgressTab('prog-mood')">😊 Ánimo</button>
     </div>
     <div id="prog-goals">
       ${DB.patients.filter(p=>p.status==='activo').map(p=>{
@@ -1477,35 +1450,13 @@ function renderProgress() {
         <canvas id="chart-sessions-patient" height="100"></canvas>
       </div>
     </div>
-    <div id="prog-mood" style="display:none">
-      <div class="card">
-        <h3>😊 Evolución del ánimo por paciente</h3>
-        ${DB.patients.filter(p=>p.status==='activo').map(p=>{
-          const done = patientSessions(p.id).filter(s=>s.status==='realizada'&&s.moodStart&&s.moodEnd).sort((a,b)=>a.date.localeCompare(b.date));
-          if(!done.length) return '';
-          return `<div style="margin-bottom:20px">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-              <div class="avatar" style="width:24px;height:24px;font-size:10px;background:${patientColor(p.id)}">${initials(p.name)}</div>
-              <strong style="font-size:13px">${p.name}</strong>
-            </div>
-            <div style="display:flex;gap:6px;align-items:flex-end;padding-bottom:4px;overflow-x:auto">
-              ${done.map(s=>`<div style="text-align:center;min-width:48px">
-                <div style="font-size:20px">${moodEmoji(s.moodEnd)}</div>
-                <div style="height:${s.moodEnd*14}px;width:28px;background:${patientColor(p.id)}33;border:2px solid ${patientColor(p.id)};border-radius:4px;margin:0 auto 4px"></div>
-                <div style="font-size:10px;color:var(--gray-400)">${formatDateShort(s.date)}</div>
-              </div>`).join('')}
-            </div>
-          </div>`;
-        }).join('') || '<div class="empty-state"><p>No hay datos de ánimo registrados aún</p></div>'}
-      </div>
-    </div>
   `;
   renderCharts();
 }
 
 function switchProgressTab(tabId) {
-  ['prog-goals','prog-charts','prog-mood'].forEach(t=>{ document.getElementById(t).style.display = t===tabId?'':'none'; });
-  document.querySelectorAll('#progress-tabs .tab-btn').forEach((b,i)=>{ b.classList.toggle('active',['prog-goals','prog-charts','prog-mood'][i]===tabId); });
+  ['prog-goals','prog-charts'].forEach(t=>{ document.getElementById(t).style.display = t===tabId?'':'none'; });
+  document.querySelectorAll('#progress-tabs .tab-btn').forEach((b,i)=>{ b.classList.toggle('active',['prog-goals','prog-charts'][i]===tabId); });
   if(tabId==='prog-charts') renderCharts();
 }
 
@@ -1610,7 +1561,6 @@ function openNewSession(pid='', date='') {
   document.getElementById('sf-status').value='programada';
   ['sf-goals','sf-notes','sf-achievements','sf-homework'].forEach(id=>document.getElementById(id).value='');
   document.querySelectorAll('#sf-techniques-wrap .chip').forEach(c=>c.classList.remove('selected'));
-  document.querySelectorAll('#sf-mood-start .mood-dot, #sf-mood-end .mood-dot').forEach(d=>d.classList.remove('selected'));
   openModal('modal-session');
 }
 function openEditSession(sid) {
@@ -1629,8 +1579,6 @@ function openEditSession(sid) {
   document.getElementById('sf-achievements').value=s.achievements||'';
   document.getElementById('sf-homework').value=s.homework||'';
   document.querySelectorAll('#sf-techniques-wrap .chip').forEach(c=>{ c.classList.toggle('selected',(s.techniques||[]).includes(c.dataset.val)); });
-  document.querySelectorAll('#sf-mood-start .mood-dot').forEach(d=>d.classList.toggle('selected',parseInt(d.dataset.val)===s.moodStart));
-  document.querySelectorAll('#sf-mood-end .mood-dot').forEach(d=>d.classList.toggle('selected',parseInt(d.dataset.val)===s.moodEnd));
   openModal('modal-session');
 }
 function fillPatientSelect(selectId, selectedId) {
@@ -1642,9 +1590,7 @@ function saveSession() {
   const pid = document.getElementById('sf-patient').value;
   if(!date||!pid) { toast('Fecha y paciente son obligatorios','error'); return; }
   const techniques = [...document.querySelectorAll('#sf-techniques-wrap .chip.selected')].map(c=>c.dataset.val);
-  const moodStart = parseInt([...document.querySelectorAll('#sf-mood-start .mood-dot.selected')].map(d=>d.dataset.val)[0])||0;
-  const moodEnd = parseInt([...document.querySelectorAll('#sf-mood-end .mood-dot.selected')].map(d=>d.dataset.val)[0])||0;
-  const data = { patientId:pid, date, time:document.getElementById('sf-time').value, duration:parseInt(document.getElementById('sf-duration').value), type:document.getElementById('sf-type').value, status:document.getElementById('sf-status').value, techniques, moodStart, moodEnd, goals:document.getElementById('sf-goals').value, notes:document.getElementById('sf-notes').value, achievements:document.getElementById('sf-achievements').value, homework:document.getElementById('sf-homework').value };
+  const data = { patientId:pid, date, time:document.getElementById('sf-time').value, duration:parseInt(document.getElementById('sf-duration').value), type:document.getElementById('sf-type').value, status:document.getElementById('sf-status').value, techniques, goals:document.getElementById('sf-goals').value, notes:document.getElementById('sf-notes').value, achievements:document.getElementById('sf-achievements').value, homework:document.getElementById('sf-homework').value };
   if(editingId) {
     Object.assign(DB.sessions.find(x=>x.id===editingId), data);
     saveDB(); closeModal('modal-session'); toast('Sesión actualizada','success');
@@ -1664,6 +1610,12 @@ function deleteSession(sid, e) {
   if(!confirm('¿Eliminar esta sesión?')) return;
   DB.sessions = DB.sessions.filter(x=>x.id!==sid);
   saveDB(); toast('Sesión eliminada'); navigate('sessions');
+}
+function deleteAllData() {
+  if(!confirm('⚠️ ¿Estás segura de que quieres BORRAR TODOS los datos del CRM?\n\nEsto eliminará todos los pacientes, sesiones y objetivos. Esta acción NO se puede deshacer.')) return;
+  if(!confirm('Segunda confirmación: ¿Borrar absolutamente todo?')) return;
+  DB.patients = []; DB.sessions = []; DB.goals = [];
+  saveDB(); toast('Todos los datos han sido eliminados','success'); navigate('dashboard');
 }
 function deletePatient(pid, e) {
   e&&e.stopPropagation();
@@ -1745,14 +1697,6 @@ function deleteGoal(gid, e) {
 // ===================== MOOD & CHIPS HANDLERS =====================
 document.getElementById('sf-techniques-wrap').addEventListener('click', e=>{
   if(e.target.classList.contains('chip')) e.target.classList.toggle('selected');
-});
-['sf-mood-start','sf-mood-end'].forEach(id=>{
-  document.getElementById(id).addEventListener('click', e=>{
-    if(e.target.classList.contains('mood-dot')){
-      document.querySelectorAll(`#${id} .mood-dot`).forEach(d=>d.classList.remove('selected'));
-      e.target.classList.add('selected');
-    }
-  });
 });
 
 // ===================== NAV =====================
